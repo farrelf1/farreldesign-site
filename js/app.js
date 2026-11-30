@@ -262,10 +262,12 @@
     heroH = heroEl.offsetHeight;
     heroEnd = heroEl.offsetTop + heroH;
     mainEnd = mainEl.offsetTop + mainEl.offsetHeight;
+    const changed = root.style.getPropertyValue("--hero-h") !== `${heroH}px` || root.style.getPropertyValue("--hero-end") !== `${heroEnd}px`;
     root.style.setProperty("--hero-h", `${heroH}px`);
     root.style.setProperty("--hero-end", `${heroEnd}px`);
-    // Chrome keeps an animation's old scroll range when only the variables change, so restart them
-    if (cssScroll) { root.classList.remove("css-scroll"); void root.offsetWidth; root.classList.add("css-scroll"); }
+    // Chrome keeps an animation's old scroll range when only the variables change, so restart
+    // them, but only when the sizes really moved (a restart re-runs the hero blur for a frame)
+    if (cssScroll && changed) { root.classList.remove("css-scroll"); void root.offsetWidth; root.classList.add("css-scroll"); }
     onScroll();
   };
   // Where the browser supports scroll-driven animations, the hero's pin, blur and fade run in
@@ -325,7 +327,7 @@
       : `<span class="logo-text">${esc(p.name)}</span>`;
 
   projectsEl.innerHTML = work.map((p) => `
-    <article class="project reveal" data-theme="${esc(p.theme)}" data-id="${esc(p.id)}" tabindex="0" role="button" aria-haspopup="dialog" aria-label="Open ${esc(p.title)}">
+    <div class="project reveal" data-theme="${esc(p.theme)}" data-id="${esc(p.id)}" tabindex="0" role="button" aria-haspopup="dialog">
       <div class="project-panel">
         ${p.cover ? `<img class="project-cover" src="${esc(p.cover)}" alt="" loading="lazy" decoding="async">` : ""}
         ${p.cover && !p.logo ? "" : `<div class="logo">${logoHTML(p)}</div>`}
@@ -334,7 +336,70 @@
         <h3>${esc(p.title)}</h3>
         <ul class="tags">${p.discipline.split(" · ").map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
       </div>
-    </article>`).join("");
+    </div>`).join("");
+
+  /* ---------- 6a. Play row: arrows scroll it a card at a time ---------- */
+
+  // Lighter copies of the Play media live in images/play/opt (the originals stay untouched):
+  // WebP stills, re-encoded MP4s, "-sm" stills for cards and thumbnails, and short
+  // "-preview" clips for the hover previews. Anything not listed here loads as-is.
+  const PLAY_OPT = new Set(["forest-shrine-1","forest-shrine-2","forest-shrine-3","forest-shrine-4","lost-castle-1","lost-castle-2","lost-castle-3","lost-castle-4","lost-castle-5","ue5-lighting-1","ue5-lighting-2","ue5-lighting-3","ue5-lighting-4","wasteland-1","wasteland-2","wasteland-3","wasteland-4","wasteland-5","wasteland-6","wasteland-7","wolverine-1","wolverine-2","wolverine-3"]);
+  const optOf = (src, variant = "") => {
+    const m = src && /^images\/play\/([^/]+)\.(jpe?g|png|mp4)$/i.exec(src);
+    if (!m || !PLAY_OPT.has(m[1])) return src;
+    return `images/play/opt/${m[1]}${variant}.${/mp4/i.test(m[2]) ? "mp4" : "webp"}`;
+  };
+
+  const playRow = $("#play-row");
+  if (playRow) {
+    const play = window.PLAY || [];
+    playRow.innerHTML = play.map((p, i) => `
+      <div class="play-card" data-index="${i}" data-tone="${(i % 5) + 1}" tabindex="0" role="button" aria-haspopup="dialog">
+        <div class="play-art">${p.image ? `<img src="${esc(optOf(p.image, "-sm"))}" alt="${esc(p.title)}" loading="lazy" decoding="async">` : `<span>${String(i + 1).padStart(2, "0")}</span>`}</div>
+        <div class="play-info"><h3>${esc(p.title)}</h3>${p.note ? `<p>${esc(p.note)}</p>` : ""}</div>
+      </div>`).join("");
+    const prev = $(".play-prev"), next = $(".play-next");
+    const step = () => { const c = $(".play-card", playRow); return c ? c.offsetWidth + 20 : 320; };
+    const sync = () => {
+      prev.disabled = playRow.scrollLeft < 4;
+      next.disabled = playRow.scrollLeft > playRow.scrollWidth - playRow.clientWidth - 4;
+    };
+    prev.addEventListener("click", () => playRow.scrollBy({ left: -step(), behavior: "smooth" }));
+    next.addEventListener("click", () => playRow.scrollBy({ left: step(), behavior: "smooth" }));
+    playRow.addEventListener("scroll", sync, { passive: true });
+    // hover a card (mouse only) and a short muted clip of the project plays over its picture
+    if (!reduceMotion && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      const clipOf = (c) => { const p = play[+c.dataset.index]; const v = p && (p.media || []).find((m) => m.video); return v && optOf(v.video, "-preview"); };
+      const startPreview = (c) => {
+        const src = clipOf(c);
+        if (!src || playRow.classList.contains("is-dragging")) return;
+        let v = $(".play-preview", c);
+        if (!v) {
+          v = document.createElement("video");
+          v.className = "play-preview"; v.muted = true; v.loop = true; v.playsInline = true; v.preload = "auto";
+          v.setAttribute("aria-hidden", "true"); v.src = src;
+          v.addEventListener("playing", () => { if (c.classList.contains("is-previewing")) v.classList.add("is-on"); });
+          $(".play-art", c).appendChild(v);
+        }
+        c.classList.add("is-previewing");
+        clearTimeout(v._stop);
+        const go = v.play(); if (go) go.catch(() => {});
+        if (!v.paused && v.readyState > 2) v.classList.add("is-on");
+      };
+      const stopPreview = (c) => {
+        const v = $(".play-preview", c);
+        c.classList.remove("is-previewing");
+        if (!v) return;
+        v.classList.remove("is-on");
+        clearTimeout(v._stop); v._stop = setTimeout(() => v.pause(), 400);
+      };
+      playRow.addEventListener("pointerover", (e) => { const c = e.target.closest(".play-card"); if (c && !c.contains(e.relatedTarget)) startPreview(c); });
+      playRow.addEventListener("pointerout", (e) => { const c = e.target.closest(".play-card"); if (c && !c.contains(e.relatedTarget)) stopPreview(c); });
+      window.stopPlayPreviews = () => $$(".play-card.is-previewing", playRow).forEach(stopPreview);
+    }
+    addEventListener("resize", sync);
+    sync();
+  }
 
   /* ---------- 5. Scroll reveals ---------- */
 
@@ -400,7 +465,38 @@
             ${g.designs ? `<div class="designs-list">${g.designs.map(designHTML).join("")}</div>` : ""}
             ${g.images && g.images.length ? galleryHTML(g.images) : ""}
           </div>`).join("")}</div>`
-      : `<p class="sheet-empty" ${st()}>Renders from the 3D greeting series are coming soon.</p>`;
+      : `<p class="sheet-empty" ${st()}>${esc(p.emptyNote || "Renders from the 3D greeting series are coming soon.")}</p>`;
+    // Case study (e.g. the thesis): numbered chapters that tell the story top to bottom
+    const csMedia = (m) => {
+      if (m.ph) return `<figure class="cs-ph" style="--ar:${esc(m.ratio || "16/9")}"><div><b>${esc(m.ph)}</b>${m.hint ? `<span>${esc(m.hint)}</span>` : ""}</div></figure>`;
+      if (m.clip) return `<figure class="cs-media" style="--ar:${esc(m.ratio || "16/9")}"><video src="${esc(m.clip)}" ${m.poster ? `poster="${esc(m.poster)}"` : ""} autoplay muted loop playsinline preload="metadata"></video>${m.caption ? `<figcaption>${esc(m.caption)}</figcaption>` : ""}</figure>`;
+      if (m.src) return `<figure class="cs-media"><img src="${esc(m.src)}" alt="${esc(m.caption || p.name)}" loading="lazy" decoding="async">${m.caption ? `<figcaption>${esc(m.caption)}</figcaption>` : ""}</figure>`;
+      if (m.flow) return `<ol class="cs-flow">${m.flow.map((f, k) => `<li><span>${String(k + 1).padStart(2, "0")}</span>${esc(f)}</li>`).join("")}</ol>`;
+      if (m.code) return `<figure class="cs-code"><figcaption>${esc(m.lang || "Code")}</figcaption><pre><code>${esc(m.code)}</code></pre></figure>`;
+      if (m.cards) return `<div class="cs-cards">${m.cards.map(([big, small]) => `<div><b>${esc(big)}</b><span>${esc(small || "")}</span></div>`).join("")}</div>`;
+      return "";
+    };
+    const caseHTML = (p.caseStudy || []).length ? `
+      <div class="cs">${p.caseStudy.map((c, n) => {
+        const media = (c.media || []).filter((m) => !m.cards && !m.flow && !m.code).length > 1
+          ? `<div class="cs-grid">${c.media.map(csMedia).join("")}</div>` : (c.media || []).map(csMedia).join("");
+        return `
+        <section class="cs-step stagger" style="--i:${i++}">
+          <header class="cs-head">
+            <span class="cs-num">${String(n + 1).padStart(2, "0")}</span>
+            <div>${c.kicker ? `<p class="cs-kicker">${esc(c.kicker)}</p>` : ""}<h3>${esc(c.title || "")}</h3></div>
+          </header>
+          ${c.text ? `<p class="cs-text">${esc(c.text)}</p>` : ""}
+          ${media}
+          ${(c.moments || []).map((m, k) => `
+            <div class="cs-moment${k % 2 ? " is-flip" : ""}">
+              ${csMedia(m.media || {})}
+              <div><span class="cs-moment-num">${k + 1}</span><h4>${esc(m.title)}</h4><p>${esc(m.text || "")}</p></div>
+            </div>`).join("")}
+        </section>`;
+      }).join("")}
+      ${p.demo ? `<a class="cs-demo stagger" style="--i:${i++}" href="${esc(p.demo)}" target="_blank" rel="noopener">Watch the full demo</a>` : ""}
+      </div>` : "";
     return `
       <div class="sheet-art">${art}</div>
       <div class="sheet-page">
@@ -413,22 +509,27 @@
           <div ${st()}><dt>Categories</dt><dd class="cats">${p.discipline.split(" · ").map((c) => `<span>${esc(c)}</span>`).join("")}</dd></div>
           <div ${st()}><dt>Date</dt><dd>${esc(p.period)}</dd></div>
         </dl>
-        <section class="sheet-section">
+        ${caseHTML || `<section class="sheet-section">
           <h3 ${st()}>Selected work</h3>
           ${works}
         </section>
         <section class="sheet-section">
           <h3 ${st()}>What I did</h3>
           <ul class="did-list">
-            ${p.highlights.map(([h, t]) => `<li ${st()}><h4>${esc(h)}</h4><p>${esc(t)}</p></li>`).join("")}
+            ${(p.highlights || []).map(([h, t]) => `<li ${st()}><h4>${esc(h)}</h4><p>${esc(t)}</p></li>`).join("")}
           </ul>
-        </section>
+        </section>`}
       </div>`;
   };
 
-  const openSheet = (p) => {
+  // a close waits for its fade-out; reopening during that fade must cancel it, or the
+  // pending close would shut the freshly opened sheet a moment later
+  let sheetCloseT = 0;
+  const openSheet = (p, html) => {
+    clearTimeout(sheetCloseT);
+    if (sheet.open) sheet.close();
     lastFocus = document.activeElement;
-    sheetBody.innerHTML = sheetHTML(p);
+    sheetBody.innerHTML = html || sheetHTML(p);
     $(".sheet-inner", sheet).scrollTop = 0;
     sheet.classList.remove("is-closing");
     sheet.showModal();
@@ -440,7 +541,8 @@
     if (!sheet.open || sheet.classList.contains("is-closing")) return;
     sheet.classList.add("is-closing");
     sheet.classList.remove("is-open");
-    setTimeout(() => {
+    $$("video", sheet).forEach((v) => v.pause());
+    sheetCloseT = setTimeout(() => {
       sheet.close();
       lightbox.classList.remove("is-open");
       sheet.classList.remove("is-closing");
@@ -457,6 +559,185 @@
   projectsEl.addEventListener("keydown", (e) => {
     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openCard(e.target.closest(".project")); }
   });
+  // Play cards open a dark, centred viewer card. Tabs (Video / Photo / Breakdown, only the
+  // ones a project has) switch the set; the stage shows one piece big, thumbnails pick it.
+  const playModal = $("#play-modal");
+  const PLAY_SECTIONS = [["video", "Video"], ["photo", "Photo"], ["breakdown", "Breakdown"]];
+  const pm = { p: null, groups: [], tab: 0, idx: 0 };
+  let playLastFocus = null;
+  const kindOf = (m) => m.kind || (m.video ? "video" : "photo");
+  const thumbOf = (m) => m.src || m.poster || "";
+  const pmLive = playModal && $(".pm-live", playModal);
+
+  const pmRender = (fresh) => {
+    const group = pm.groups[pm.tab];
+    const items = group ? group.items : [];
+    const m = items[pm.idx];
+    const stage = $(".pm-stage-media", pmLive);
+    // tabs
+    $$(".pm-tab", pmLive).forEach((t, i) => t.setAttribute("aria-selected", i === pm.tab));
+    const active = $$(".pm-tab", pmLive)[pm.tab], bean = $(".pm-tab-bean", pmLive);
+    if (active) { bean.style.width = `${active.offsetWidth}px`; bean.style.transform = `translateX(${active.offsetLeft}px)`; }
+    // stage: cross-fade to the new piece
+    $$("video", stage).forEach((v) => v.pause());
+    const el = document.createElement("div");
+    el.className = "pm-piece";
+    el.innerHTML = !m ? "" : m.video
+      ? `<video src="${esc(optOf(m.video))}" ${m.poster ? `poster="${esc(optOf(m.poster))}"` : ""} autoplay muted loop playsinline controls></video>`
+      : `<img src="${esc(optOf(m.src))}" alt="${esc(pm.p.title)}" decoding="async">`;
+    stage.querySelectorAll(".pm-piece").forEach((old) => { old.classList.add("is-leaving"); setTimeout(() => old.remove(), 450); });
+    stage.appendChild(el);
+    requestAnimationFrame(() => el.classList.add("is-in"));
+    playModal.classList.toggle("is-photo", !!(m && !m.video));
+    // counter, arrows, thumbs
+    $(".pm-count", pmLive).textContent = items.length > 1 ? `${pm.idx + 1} / ${items.length}` : "";
+    playModal.classList.toggle("is-single", pm.groups.reduce((n, g) => n + g.items.length, 0) < 2);
+    if (fresh) {
+      $(".pm-thumbs", pmLive).innerHTML = items.map((it, i) => `
+        <button class="pm-thumb${it.video ? " is-video" : ""}" type="button" data-i="${i}" aria-label="${esc(group.label)} ${i + 1}">
+          ${thumbOf(it) ? `<img src="${esc(optOf(thumbOf(it), "-sm"))}" alt="" loading="lazy" decoding="async">` : ""}
+        </button>`).join("");
+    }
+    $$(".pm-thumb", pmLive).forEach((t, i) => t.classList.toggle("is-active", i === pm.idx));
+  };
+  // the piece arrows run through every piece of the project: past the last Video comes the
+  // first Photo, then Breakdown, then back round to the start (the tab follows along)
+  const pmGo = (d) => {
+    let tab = pm.tab, idx = pm.idx + d;
+    if (idx >= pm.groups[tab].items.length) { tab = (tab + 1) % pm.groups.length; idx = 0; }
+    else if (idx < 0) { tab = (tab - 1 + pm.groups.length) % pm.groups.length; idx = pm.groups[tab].items.length - 1; }
+    const changedTab = tab !== pm.tab;
+    pm.tab = tab; pm.idx = idx;
+    pmRender(changedTab);
+  };
+  const pmTab = (t) => { pm.tab = t; pm.idx = 0; pmRender(true); };
+
+  // fill the viewer with project number i (used on open and by the project arrows)
+  const loadPlay = (i) => {
+    const list = window.PLAY || [];
+    const p = list[i];
+    if (!p) return false;
+    pm.i = i;
+    const media = p.media && p.media.length ? p.media : p.image ? [{ src: p.image }] : [];
+    pm.p = p;
+    pm.groups = PLAY_SECTIONS
+      .map(([k, label]) => ({ label, items: media.filter((m) => kindOf(m) === k) }))
+      .filter((g) => g.items.length);
+    pm.tab = 0; pm.idx = 0;
+    $("#play-modal-title").textContent = p.title;
+    $(".pm-note", pmLive).textContent = p.note || "";
+    $(".pm-tabs", pmLive).innerHTML = `<span class="pm-tab-bean" aria-hidden="true"></span>` + pm.groups.map((g, i) =>
+      `<button class="pm-tab" type="button" role="tab" data-t="${i}">${esc(g.label)}<small>${g.items.length}</small></button>`).join("");
+    playModal.classList.toggle("is-one-tab", pm.groups.length < 2);
+    return true;
+  };
+  let playCloseT = 0;
+  const openPlay = (card) => {
+    if (!card || !playModal || !loadPlay(+card.dataset.index)) return;
+    clearTimeout(playCloseT); // reopened mid fade-out: cancel the pending close
+    if (window.stopPlayPreviews) window.stopPlayPreviews();
+    if (playModal.open) playModal.close();
+    $(".pm-stage-media", pmLive).innerHTML = "";
+    playLastFocus = document.activeElement;
+    playModal.classList.remove("is-closing", "has-zoom");
+    playModal.showModal();
+    document.documentElement.style.overflow = "hidden";
+    pmRender(true);
+    requestAnimationFrame(() => requestAnimationFrame(() => playModal.classList.add("is-open")));
+  };
+  const closePlay = () => {
+    if (!playModal.open || playModal.classList.contains("is-closing")) return;
+    $$("video", playModal).forEach((v) => v.pause());
+    playModal.classList.add("is-closing");
+    playModal.classList.remove("is-open");
+    playCloseT = setTimeout(() => {
+      playModal.close();
+      $(".pm-stage-media", pmLive).innerHTML = "";
+      playModal.classList.remove("is-closing", "has-zoom");
+      document.documentElement.style.overflow = "";
+      if (playLastFocus) playLastFocus.focus({ preventScroll: true });
+    }, reduceMotion ? 0 : 380);
+  };
+  if (playModal) {
+    const zoom = $(".pm-zoom", playModal);
+    playModal.addEventListener("click", (e) => {
+      if (e.target === playModal) return closePlay(); // backdrop
+      if (e.target.closest(".pm-close")) return closePlay();
+      const tab = e.target.closest(".pm-tab");
+      if (tab) return pmTab(+tab.dataset.t);
+      const th = e.target.closest(".pm-thumb");
+      if (th) { pm.idx = +th.dataset.i; return pmRender(false); }
+      if (e.target.closest(".pm-prev")) return pmGo(-1);
+      if (e.target.closest(".pm-next")) return pmGo(1);
+      const img = e.target.closest(".pm-piece img");
+      if (img) { $("img", zoom).src = img.src; playModal.classList.add("has-zoom"); }
+    });
+    zoom.addEventListener("click", (e) => { e.stopPropagation(); playModal.classList.remove("has-zoom"); });
+    playModal.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") { e.preventDefault(); pmGo(1); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); pmGo(-1); }
+    });
+    playModal.addEventListener("cancel", (e) => {
+      e.preventDefault();
+      if (playModal.classList.contains("has-zoom")) playModal.classList.remove("has-zoom"); else closePlay();
+    });
+    addEventListener("resize", () => { if (playModal.open) pmRender(false); });
+
+  }
+  const playRowEl = $("#play-row");
+  if (playRowEl) {
+    playRowEl.addEventListener("click", (e) => openPlay(e.target.closest(".play-card")));
+    playRowEl.addEventListener("keydown", (e) => {
+      if ((e.key === "Enter" || e.key === " ") && e.target.closest(".play-card")) { e.preventDefault(); openPlay(e.target.closest(".play-card")); }
+    });
+    // drag the row with the mouse: it follows the pointer, carries on a little when you let
+    // go, then settles on the nearest card. A drag never counts as a click on a card.
+    let drag = null, dragged = false, glideRaf = 0;
+    const snapPoints = () => {
+      const pad = parseFloat(getComputedStyle(playRowEl).paddingLeft) || 0, rl = playRowEl.getBoundingClientRect().left;
+      const max = playRowEl.scrollWidth - playRowEl.clientWidth;
+      return $$(".play-card", playRowEl).map((c) => Math.min(max, Math.max(0, c.getBoundingClientRect().left - rl + playRowEl.scrollLeft - pad)));
+    };
+    const glideRow = (to) => {
+      cancelAnimationFrame(glideRaf);
+      const from = playRowEl.scrollLeft, t0 = performance.now(), dur = reduceMotion ? 0 : 520;
+      const step = (t) => {
+        const k = dur ? Math.min(1, (t - t0) / dur) : 1;
+        playRowEl.scrollLeft = from + (to - from) * (1 - Math.pow(1 - k, 3));
+        if (k < 1) glideRaf = requestAnimationFrame(step); else playRowEl.classList.remove("is-dragging");
+      };
+      glideRaf = requestAnimationFrame(step);
+    };
+    playRowEl.addEventListener("pointerdown", (e) => {
+      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      cancelAnimationFrame(glideRaf);
+      drag = { x: e.clientX, sl: playRowEl.scrollLeft, lx: e.clientX, lt: performance.now(), v: 0 };
+      dragged = false;
+    });
+    addEventListener("pointermove", (e) => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x;
+      if (!dragged && Math.abs(dx) > 6) { dragged = true; playRowEl.classList.add("is-dragging"); }
+      if (!dragged) return;
+      const now = performance.now(), dt = Math.max(1, now - drag.lt);
+      drag.v = drag.v * 0.6 + ((e.clientX - drag.lx) / dt) * 0.4; // px per ms, smoothed
+      drag.lx = e.clientX; drag.lt = now;
+      playRowEl.scrollLeft = drag.sl - dx;
+    });
+    const endDrag = () => {
+      if (!drag) return;
+      const v = performance.now() - drag.lt > 80 ? 0 : drag.v; // paused before letting go: no fling
+      drag = null;
+      if (!dragged) return;
+      const aim = playRowEl.scrollLeft - v * 260;
+      const pts = snapPoints();
+      glideRow(pts.reduce((best, p) => (Math.abs(p - aim) < Math.abs(best - aim) ? p : best), pts[0] || 0));
+    };
+    addEventListener("pointerup", endDrag);
+    addEventListener("pointercancel", endDrag);
+    playRowEl.addEventListener("click", (e) => { if (dragged) { e.stopPropagation(); e.preventDefault(); dragged = false; } }, true);
+    playRowEl.addEventListener("dragstart", (e) => e.preventDefault());
+  }
   $(".sheet-close", sheet).addEventListener("click", closeSheet);
   // click a format to see it big; click again or press Esc to close
   const lightbox = document.createElement("div");
@@ -522,7 +803,7 @@
     };
     (box || window).addEventListener("wheel", (e) => {
       if (e.ctrlKey || e.defaultPrevented || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-      if (!box && sheet.open) return;
+      if (!box && (sheet.open || (playModal && playModal.open))) return;
       e.preventDefault();
       const d = e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerHeight : 1);
       to((running ? target : get()) + d);
