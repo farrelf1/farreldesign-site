@@ -1,10 +1,3 @@
-/* ==========================================================================
-   Farrel Fadillah · rounded portfolio
-   Plain CSS, set in Red Hat Display. Colours borrow the warm orange / soft blue palette of the
-   reference guideline site; shapes are pills and circles throughout.
-   ========================================================================== */
-
-
 @font-face { font-family: "Red Hat Display"; src: url("../fonts/RedHatDisplay-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Red Hat Display"; src: url("../fonts/RedHatDisplay-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
 @font-face { font-family: "Red Hat Display"; src: url("../fonts/RedHatDisplay-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
@@ -18,19 +11,13 @@
   --ink: #14202B;
   --muted: #5B6773;
   --orange: #FA9819;
-  --deep: #E0611A;
   --sun: #F7C35A;
-  --baby: #C6EBF7;
   --sky: #DEEEFE;
-  --tint: #B6C9CF;
   --navy: #1E3D59;
-  --caption: #48749E;
 
   --r-xl: 44px;
-  --r-lg: 32px;
   --r-md: 22px;
 
-  /* Springs: one with a little overshoot for playful pops, one soft for reveals */
   --spring: cubic-bezier(.34, 1.56, .64, 1);
   --soft: cubic-bezier(.22, 1, .36, 1);
 
@@ -38,7 +25,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; } /* smooth scrolling is handled in app.js */
+html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
   background: var(--paper);
@@ -63,17 +50,6 @@ html:has(.sheet[open]) { overflow: hidden; }
 :focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
 .sheet:focus, .sheet:focus-visible { outline: none; }
 
-/* ---------- Shared bits ---------- */
-
-.pill {
-  display: inline-flex; align-items: center; gap: 8px;
-  padding: 8px 16px;
-  border-radius: 999px;
-  background: var(--panel);
-  font-size: 14px; font-weight: 500;
-  white-space: nowrap;
-}
-
 .btn {
   position: relative;
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -89,21 +65,8 @@ html:has(.sheet[open]) { overflow: hidden; }
 .btn-glass { background: rgba(255,255,255,.14); color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.35); }
 .btn-glass:hover { background: rgba(255,255,255,.26); }
 .linkedin-icon { width: 20px; height: 20px; fill: currentColor; }
-.btn-big { height: 60px; padding: 0 30px; font-size: 18px; }
-
-.eyebrow { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; }
-.num {
-  display: inline-grid; place-items: center;
-  min-width: 38px; height: 26px; padding: 0 8px;
-  border-radius: 99px;
-  background: var(--orange); color: var(--ink);
-  font-size: 13px; font-weight: 800;
-}
-
 
 section { scroll-margin-top: 90px; }
-
-/* ---------- Reveal on scroll ---------- */
 
 .reveal {
   opacity: 0;
@@ -113,9 +76,6 @@ section { scroll-margin-top: 90px; }
 }
 .reveal.in { opacity: 1; transform: none; }
 
-/* ---------- Scroll blur ---------- */
-/* Four stacked backdrop blurs, each masked a little shorter than the last, so
-   the blur gets stronger toward the very top. Faded in on scroll by app.js. */
 .edge-blur { position: fixed; inset: 0 0 auto 0; z-index: 40; height: 104px; pointer-events: none; opacity: var(--edge-blur, 0); }
 .edge-blur span { position: absolute; inset: 0; }
 .edge-blur span:nth-child(1) { backdrop-filter: blur(1px); -webkit-backdrop-filter: blur(1px); -webkit-mask-image: linear-gradient(#000 40%, transparent); mask-image: linear-gradient(#000 40%, transparent); }
@@ -127,15 +87,11 @@ section { scroll-margin-top: 90px; }
   -webkit-mask-image: linear-gradient(#000, transparent 45%); mask-image: linear-gradient(#000, transparent 45%);
 }
 
-/* ---------- Navigation ---------- */
-
 .nav {
   position: fixed; z-index: 50;
   top: 14px; left: 0; right: 0;
-  /* lines the brand up with the hero's inner padding */
   width: calc(100% - 2 * clamp(22px, 4vw, 56px));
   margin-inline: auto;
-  /* links centred, Say hi on the right */
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px;
   padding: 7px;
   border-radius: 999px;
@@ -148,8 +104,6 @@ section { scroll-margin-top: 90px; }
   box-shadow: 0 8px 30px rgba(20,32,43,.08), inset 0 0 0 1px rgba(255,255,255,.6);
 }
 
-
-/* Name on the left: hidden at the top, slides in once the bar turns into a pill on scroll */
 .nav-name {
   grid-column: 1; justify-self: start;
   display: block; line-height: 0;
@@ -158,7 +112,6 @@ section { scroll-margin-top: 90px; }
   transition: opacity .5s var(--soft), transform .7s var(--spring), filter .5s var(--soft);
 }
 .nav.is-scrolled .nav-name { opacity: 1; transform: none; filter: none; pointer-events: auto; }
-/* logo as a circle, same height as the Say hi pill */
 .nav-name img { width: 46px; height: 46px; display: block; border-radius: 50%; object-fit: cover; transition: transform .5s var(--spring); }
 .nav-name:hover img { transform: scale(1.06) rotate(-4deg); }
 
@@ -177,7 +130,7 @@ section { scroll-margin-top: 90px; }
   padding: 8px 16px;
   border-radius: 999px;
   font-size: 15px; font-weight: 500;
-  line-height: 20px; /* 20 + 16 + the bar's 10 = 46px, same height as the logo and Say hi */
+  line-height: 20px;
   transition: color .35s, background-color .3s;
 }
 .nav-links a:hover:not(.is-active) { background: rgba(20,32,43,.08); }
@@ -198,17 +151,10 @@ section { scroll-margin-top: 90px; }
 .nav-cta:hover .wave { animation: wave 1s var(--soft); }
 @keyframes wave { 20% { transform: rotate(-18deg); } 40% { transform: rotate(14deg); } 60% { transform: rotate(-10deg); } 80% { transform: rotate(6deg); } }
 
-/* ---------- Hero ---------- */
-
 .hero { padding: 12px; }
-/* As the hero scrolls away it blurs, fades and shrinks a touch (--hero-out, 0 to 1, from app.js) */
 .hero-card { transform: scale(calc(1 - var(--hero-out, 0) * .06)); opacity: calc(1 - var(--hero-out, 0) * .5); transform-origin: 50% 100%; }
 .hero-name, .hero-bottom { filter: blur(calc(var(--hero-out, 0) * 8px)); }
-/* All hero text stays fixed in place while the box scrolls up; the box's
-   rounded edge clips it as it passes (--hero-y comes from app.js) */
 .hero-name, .hero-bottom { translate: 0 var(--hero-y, 0px); will-change: translate; }
-/* Same effects as scroll-driven animations where supported (class set by app.js): they run
-   with the scroll itself, so they don't lag behind a finger on phones */
 @keyframes hero-pin { from { translate: 0 0; } to { translate: 0 var(--hero-h); } }
 @keyframes hero-blur { from { filter: blur(0); } to { filter: blur(8px); } }
 @keyframes hero-out { from { transform: scale(1); opacity: 1; } to { transform: scale(.94); opacity: .5; } }
@@ -235,21 +181,9 @@ html.css-scroll .hero-card {
   padding: 104px clamp(22px, 4vw, 56px) clamp(22px, 3.5vw, 44px);
 }
 
-/* Soft colour field: JS paints a tiny canvas and the browser scales it up,
-   which blurs it for free and keeps every frame cheap. */
 .field { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
 
-/* Static colour blobs (used in the project sheet header). */
 .blobs { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-.blob {
-  position: absolute; left: 50%; top: 50%;
-  width: var(--s); aspect-ratio: 1;
-  margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 50%, var(--c) 0%, color-mix(in srgb, var(--c) 60%, transparent) 35%, transparent 70%);
-  will-change: transform;
-}
-
 
 .hero-name {
   align-self: center;
@@ -269,29 +203,22 @@ html.css-scroll .hero-card {
   transition-delay: calc(var(--i) * 45ms + 150ms);
 }
 .is-ready .char { transform: none; }
-/* After the intro, JS drives each letter with a spring, so CSS steps aside */
 .hero-name.is-live .line { overflow: visible; }
 .hero-name.is-live .char { transition: none; will-change: transform; }
 
 .hero-bottom { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
-/* bottom copy sits on the lightest part of the gradient, so it's ink */
 .hero-role, .hero-meta { color: var(--ink); font-size: clamp(17px, 1.6vw, 22px); font-weight: 700; line-height: 1.2; letter-spacing: -.01em; }
 .hero-meta { display: grid; justify-items: end; text-align: right; }
 .clock { font-variant-numeric: tabular-nums; opacity: .8; font-weight: 500; }
 .hero-bottom > * { opacity: 0; transform: translateY(20px); transition: opacity .8s var(--soft) .9s, transform 1s var(--soft) .9s; }
 .is-ready .hero-bottom > * { opacity: 1; transform: none; }
 
-/* ---------- Work ---------- */
-
 .work { padding: 110px 0 80px; }
 .work-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 40px; }
 .work-head h2 { font-size: clamp(36px, 4.4vw, 60px); line-height: 1; letter-spacing: -.035em; font-weight: 500; }
-.btn-soft { background: var(--panel); color: var(--ink); font-weight: 500; height: 54px; padding: 0 28px; font-size: 17px; }
-.btn-soft:hover { background: var(--line); }
 
 .projects { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
 
-/* ---------- Play: a sideways-scrolling row of personal projects ---------- */
 .play { padding: 0 0 80px; }
 .play-arrows { display: flex; gap: 10px; }
 .play-arrows button {
@@ -302,14 +229,12 @@ html.css-scroll .hero-card {
 .play-arrows button:hover:not(:disabled) { background: var(--panel); transform: scale(1.06); }
 .play-arrows button:disabled { opacity: .35; cursor: default; }
 .play-row {
-  /* first card lines up with the page content; the row can scroll past both edges */
-  --edge: max(20px, calc((100% - 1200px) / 2)); /* same left edge as .wrap */
+  --edge: max(20px, calc((100% - 1200px) / 2));
   display: flex; gap: 20px; overflow-x: auto; overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory; scroll-padding-inline: var(--edge);
   padding: 4px var(--edge) 12px; scrollbar-width: none;
 }
 .play-row::-webkit-scrollbar { display: none; }
-/* click-and-drag with a mouse (touch and trackpads already scroll it natively) */
 @media (hover: hover) and (pointer: fine) { .play-row { cursor: grab; } }
 .play-row.is-dragging { scroll-snap-type: none; cursor: grabbing; user-select: none; -webkit-user-select: none; }
 .play-row.is-dragging .play-card { pointer-events: none; }
@@ -326,10 +251,8 @@ html.css-scroll .hero-card {
 }
 .play-art img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 1s var(--soft); }
 .play-card:hover .play-art img { transform: scale(1.05); }
-/* these two covers are cinema-letterboxed (black bars baked into the image): zoom past the bars */
 .play-art img[src*="/wasteland-1"], .play-art img[src*="/forest-shrine-1"],
 .play-preview[src*="/wasteland-"], .play-preview[src*="/forest-shrine-"] { scale: 1.34; }
-/* hover preview: a muted clip fades in over the card picture */
 .play-art { position: relative; }
 .play-preview {
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;
@@ -346,7 +269,6 @@ html.css-scroll .hero-card {
 .play-card { cursor: pointer; }
 .play-card:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 .play-info { padding: 18px 22px 22px; display: grid; gap: 4px; }
-/* ---------- Play viewer: a dark, centred card ---------- */
 .play-modal {
   position: fixed; inset: 0;
   border: 0; padding: 0; margin: 0; background: transparent; color: var(--ink);
@@ -355,12 +277,9 @@ html.css-scroll .hero-card {
 }
 .play-modal[open] { display: grid; }
 .play-modal {
-  /* one fixed size for every project, tab and piece */
   --stage-w: min(1036px, calc(100vw - 120px), calc((100svh - 350px) * 16 / 9));
   --card-w: calc(var(--stage-w) + 44px);
 }
-/* the dim + blur sit on a layer whose blur never changes, only its opacity fades:
-   animating the blur amount itself flashes for a frame in some browsers */
 .play-modal::backdrop { background: transparent; }
 .play-modal::before {
   content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
@@ -372,8 +291,6 @@ html.css-scroll .hero-card {
 .play-modal-card { z-index: 1; }
 .play-modal-card {
   position: relative; isolation: isolate;
-  /* one fixed size for every project, tab and piece: the stage is a set 16:9 box,
-     and the tab and thumbnail rows always keep their space */
   width: var(--card-w);
   display: flex; flex-direction: column; gap: 18px;
   padding: 22px; border-radius: 36px;
@@ -403,11 +320,8 @@ html.css-scroll .hero-card {
 .pm-close:hover { transform: rotate(90deg) scale(1.06); }
 .pm-head { align-items: center; }
 .pm-head > *, .pm-tabs, .pm-stage, .pm-thumbs { transition: opacity .16s; }
-.play-modal-card.is-switching .pm-titles, .play-modal-card.is-switching .pm-tabs,
-.play-modal-card.is-switching .pm-stage, .play-modal-card.is-switching .pm-thumbs { opacity: 0; }
 .pm-close svg, .pm-nav svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* tabs: a pill with a sliding white bean, like the main nav */
 .pm-tabs {
   position: relative; align-self: flex-start; display: flex; gap: 2px; margin-left: 4px;
   padding: 4px; border-radius: 999px; background: #fff; box-shadow: 0 0 0 1px var(--line);
@@ -429,11 +343,10 @@ html.css-scroll .hero-card {
 .pm-tab[aria-selected="true"] { color: #fff; }
 .pm-tab[aria-selected="true"] small { background: var(--sun); color: var(--ink); }
 
-/* stage: one piece at a time, cross-fading */
 .pm-stage {
   position: relative; flex: none;
   width: var(--stage-w); aspect-ratio: 16 / 9;
-  border-radius: 24px; overflow: hidden; background: #000; /* matches the letterboxing in the renders */
+  border-radius: 24px; overflow: hidden; background: #000;
 }
 .pm-stage-media, .pm-piece { position: absolute; inset: 0; }
 .pm-piece { display: grid; place-items: center; opacity: 0; transform: scale(1.02); transition: opacity .45s var(--soft), transform .7s var(--soft); }
@@ -458,7 +371,6 @@ html.css-scroll .hero-card {
 .pm-count:empty { display: none; }
 .play-modal:not(.is-photo) .pm-count { top: 14px; }
 
-/* thumbnails */
 .pm-thumbs { display: flex; gap: 10px; overflow-x: auto; padding: 4px; margin: -2px; min-height: 71px; scrollbar-width: none; }
 .pm-thumbs::-webkit-scrollbar { display: none; }
 .pm-thumb {
@@ -474,7 +386,6 @@ html.css-scroll .hero-card {
   background: rgba(255, 255, 255, .9) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 7l8 5-8 5z' fill='%2314202B'/%3E%3C/svg%3E") center / 16px no-repeat;
 }
 
-/* full-size photo */
 .pm-zoom {
   position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; padding: 24px;
   background: rgba(5, 9, 13, .94); cursor: zoom-out; opacity: 0; pointer-events: none; transition: opacity .3s;
@@ -508,32 +419,27 @@ html.css-scroll .hero-card {
   transition: opacity .8s var(--soft), transform 1.2s cubic-bezier(.16, 1, .3, 1);
   transition-delay: var(--d, 0ms);
 }
-/* cards rise from further down, one after another (delay set in app.js) */
 .project.reveal { transform: translateY(90px) scale(.96); }
 .project.reveal.in { transform: none; }
 .project:focus-visible { outline-offset: 4px; }
 
-/* Coloured panel with the logo in the middle */
 .project-panel {
   position: relative; overflow: hidden;
   display: grid; place-items: center;
   aspect-ratio: 16 / 9.4;
   background: var(--bg); color: var(--fg);
 }
-/* Optional cover image fills the whole panel */
 .project-cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1s var(--soft); }
 .project:hover .project-cover { transform: scale(1.04); }
 
 .logo { position: relative; transition: transform .8s var(--spring); }
-.project:hover .logo { transform: scale(.86); } /* big at rest, eases smaller on hover */
+.project:hover .logo { transform: scale(.86); }
 .logo img { max-width: min(60%, 320px); max-height: 120px; width: auto; margin: auto; }
-/* Text stand-in until a logo file is added */
 .logo-text { font-size: clamp(40px, 5vw, 76px); font-weight: 800; letter-spacing: -.04em; line-height: 1; }
 
 .project[data-theme="blue"]   { --bg: #0B4EA2; --fg: #fff; }
 .project[data-theme="black"]  { --bg: #111;    --fg: #fff; }
 .project[data-theme="sun"]    { --bg: var(--sun); --fg: var(--ink); }
-/* White panel with BRI blue glowing in from the edges */
 .project[data-theme="bri"]    { --bg: #fff; --fg: #0B4EA2; }
 .project[data-theme="bri"] .project-panel { box-shadow: inset 0 0 44px -6px rgba(11, 78, 162, .45); }
 
@@ -541,20 +447,6 @@ html.css-scroll .hero-card {
 .project-info h3 { font-size: clamp(21px, 2vw, 28px); font-weight: 500; letter-spacing: -.02em; line-height: 1.2; }
 .tags { display: flex; flex-wrap: wrap; gap: 10px; }
 .tags li { padding: 8px 16px; border-radius: 999px; background: var(--panel); color: var(--muted); font-size: 15px; }
-
-/* Stat circles (used in the project sheet) */
-.stats { display: flex; gap: 14px; padding-top: 12px; flex-wrap: wrap; }
-.stat { display: grid; justify-items: center; gap: 8px; width: 104px; text-align: center; }
-.stat b {
-  display: grid; place-items: center;
-  width: 92px; aspect-ratio: 1; border-radius: 50%;
-  background: rgba(255,255,255,.6);
-  font-size: 24px; font-weight: 800; letter-spacing: -.03em;
-}
-.stat small { font-size: 12.5px; line-height: 1.25; opacity: .75; }
-
-/* ---------- About ---------- */
-/* Calm rows: label left, content right, thin dividers between */
 
 .about { padding: 40px 0 60px; }
 .about-row {
@@ -566,6 +458,7 @@ html.css-scroll .hero-card {
 .about-label { font-size: 26px; font-weight: 500; letter-spacing: -.02em; line-height: 1.2; }
 
 .story { display: grid; grid-template-columns: 1.4fr 1fr; gap: 48px; align-items: start; }
+.story:not(:has(.story-photo)) { grid-template-columns: 1fr; }
 .story-text { display: grid; gap: 20px; font-size: 17px; line-height: 1.65; max-width: 56ch; }
 .underline { text-decoration: underline; text-decoration-color: #B8BFC6; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 
@@ -576,10 +469,8 @@ html.css-scroll .hero-card {
 .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
 .col { display: grid; align-content: start; gap: 6px; }
 .col b { font-size: 17px; font-weight: 600; line-height: 1.3; }
-.col small { font-size: 16px; color: #66707B; line-height: 1.4; } /* dark enough to read (4.8:1) */
+.col small { font-size: 16px; color: #66707B; line-height: 1.4; }
 .year { margin-top: 12px; font-size: 16px; font-variant-numeric: tabular-nums; }
-
-/* ---------- Contact ---------- */
 
 .contact { padding: 60px 0 24px; }
 .contact-card {
@@ -590,16 +481,12 @@ html.css-scroll .hero-card {
   padding: clamp(36px, 6vw, 88px);
   display: grid; gap: 22px;
 }
-.contact-card .num { background: #fff; }
 .contact-card h2 { font-size: clamp(42px, 7vw, 104px); line-height: .95; letter-spacing: -.035em; font-weight: 800; }
 .contact-sub { font-size: 19px; opacity: .8; }
 .contact-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; align-items: center; }
 .contact-card .btn-ink { background: #fff; color: var(--ink); }
 .contact-card .btn-ink:hover { background: var(--orange); }
 
-/* Curtain footer: the page scrolls up off it, like the hero in reverse.
-   The page sits on top with rounded bottom corners; the footer stays
-   pinned to the bottom of the screen underneath it. */
 #main {
   position: relative; z-index: 1;
   background: var(--paper);
@@ -607,22 +494,16 @@ html.css-scroll .hero-card {
   box-shadow: 0 40px 60px -40px rgba(20, 32, 43, .35);
   padding-bottom: 40px;
 }
-/* invisible marker over the end of the page and the revealed footer, for the nav highlight */
 #contact-spy { position: absolute; left: 0; right: 0; bottom: -40vh; height: 90vh; pointer-events: none; }
 .site-footer.contact-card {
   position: sticky; bottom: 0; z-index: 0;
-  /* as tall as the screen minus the navbar, so scrolling stops with the
-     page's rounded edge sitting just under the navbar */
-  /* stops with the page's rounded edge tucked right under the navbar pill */
-  /* reaches up behind the page's rounded corners so navy shows around the curve; the extra
-     height equals the pull-up, so the scroll stop doesn't move */
   --corner: var(--r-xl);
   margin-top: calc(-1 * var(--corner));
   min-height: calc(100svh - var(--footer-gap, 96px) + var(--corner));
   display: grid; align-items: end; gap: 0;
   border-radius: 0; padding: 0;
 }
-.site-footer .footer-inner { display: grid; gap: 22px; padding: 40px 0 28px; } /* content sits at the bottom; small top padding so it never makes the footer taller than the screen */
+.site-footer .footer-inner { display: grid; gap: 22px; padding: 40px 0 28px; }
 .footer-bottom {
   margin-top: clamp(28px, 7vh, 96px); padding-top: 20px;
   display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
@@ -648,8 +529,6 @@ html.css-scroll .hero-card {
 .to-top span { display: inline-block; transition: transform .5s var(--spring); }
 .to-top:hover span { transform: translateY(-4px); }
 
-/* ---------- Project sheet: full-screen panel that slides up ---------- */
-
 .sheet {
   width: 100%; height: 100%;
   max-width: none; max-height: none;
@@ -667,7 +546,6 @@ html.css-scroll .hero-card {
 .sheet.is-open::backdrop { background: rgba(20,32,43,.45); }
 .sheet-inner { height: 100%; overflow-y: auto; overscroll-behavior: contain; }
 
-/* Close button: starts on the sheet's corner, then sticks while you scroll */
 .sheet-close {
   position: sticky; top: 18px; float: right; z-index: 3;
   margin: calc(var(--art-h) + 22px) 24px calc(-1 * var(--art-h) - 68px) 0;
@@ -681,7 +559,6 @@ html.css-scroll .hero-card {
 .sheet-close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
 .sheet { --art-h: clamp(220px, 40svh, 420px); }
 
-/* Art band at the top */
 .sheet-art {
   position: relative; overflow: hidden;
   height: calc(var(--art-h) + 48px);
@@ -697,7 +574,6 @@ html.css-scroll .hero-card {
   position: absolute; inset: 0 0 48px;
   display: grid; place-items: center;
 }
-/* the logo sits on a soft white tile in the middle of the gradient */
 .sheet-art .art-logo img, .sheet-art .art-logo span {
   box-sizing: content-box;
   max-height: clamp(70px, 12svh, 120px); max-width: min(52vw, 360px); width: auto;
@@ -708,16 +584,9 @@ html.css-scroll .hero-card {
 }
 .sheet-art .art-logo span { font-size: clamp(40px, 6vw, 72px); font-weight: 800; letter-spacing: -.04em; line-height: 1; }
 .sheet:not(.is-open) .sheet-art .art-logo > * { transform: scale(.85) translateY(20px); }
-.sheet-art .fan img {
-  position: absolute; left: 50%; top: 52%;
-  height: 62%; width: auto; border-radius: 14px;
-  box-shadow: 0 22px 44px -16px rgba(20, 32, 43, .5);
-  transform: translate(calc(-50% + var(--x) * 1%), -50%) rotate(var(--r));
-}
-.sheet-art > *, .sheet-art .fan img { transition: transform 1.2s cubic-bezier(.22, 1, .36, 1); }
+.sheet-art > * { transition: transform 1.2s cubic-bezier(.22, 1, .36, 1); }
 .sheet:not(.is-open) .sheet-art > img.cover { transform: scale(1.08); }
 
-/* The rounded white sheet */
 .sheet-body > .sheet-page {
   position: relative;
   background: #fff;
@@ -728,45 +597,42 @@ html.css-scroll .hero-card {
 .sheet-page > * { max-width: 860px; margin-inline: auto; }
 
 .sheet-head { display: grid; justify-items: center; text-align: center; gap: 14px; }
-.sheet-logo img { max-height: 60px; max-width: 200px; width: auto; }
-.sheet-logo span { font-size: 34px; font-weight: 800; letter-spacing: -.03em; }
-.sheet-role {
-  display: inline-block; padding: 6px 14px; border-radius: 10px;
-  background: var(--sun); font-size: 15px; font-weight: 500;
-  transform: rotate(-2deg);
-}
 .sheet-head h2 {
-  margin-top: 0; max-width: 24ch;
+  margin-top: 0; max-width: 36ch;
   font-size: clamp(28px, 3.4vw, 42px); font-weight: 500; line-height: 1.15; letter-spacing: -.025em;
 }
-.sheet-head mark { background: #FFE2A8; color: inherit; padding: 0 .18em; border-radius: .25em; }
+.sheet-head mark { white-space: nowrap; background: #FFE2A8; color: inherit; padding: 0 .18em; border-radius: .25em; }
 
 .sheet-rows { margin-top: 56px; display: grid; gap: 22px; }
 .sheet-rows > div { display: grid; grid-template-columns: 170px 1fr; gap: 20px; }
 .sheet-rows dt { color: var(--muted); opacity: .8; }
 .sheet-rows dd { margin: 0; line-height: 1.5; }
 .sheet-rows .cats span + span::before { content: "·"; margin: 0 10px; color: var(--muted); }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.tools li {
+  display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px 4px 4px;
+  border-radius: 999px; background: #fff; box-shadow: 0 0 0 1px var(--line); font-size: 15px; line-height: 1;
+}
+.tools img { width: 22px; height: 22px; border-radius: 6px; flex: none; }
+.pm-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.pm-tools { justify-content: flex-end; margin-left: auto; }
+.pm-tools li { font-size: 14px; }
+@media (max-width: 720px) {
+  .pm-bar { flex-wrap: nowrap; }
+  .pm-tools { gap: 6px; }
+  .pm-tools li { padding: 4px; }
+  .pm-tools span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
 
 .sheet-section { margin-top: 72px; }
 .sheet-section > h3 { font-size: 17px; font-weight: 400; color: var(--muted); margin-bottom: 20px; }
 
-.works-list { display: grid; gap: 14px; }
-.work-row {
-  display: grid; grid-template-columns: 260px 1fr; gap: 26px; align-items: center;
-  padding: 14px; border: 1.5px solid var(--line); border-radius: 26px;
-}
-.work-row img { width: 100%; height: auto; border-radius: 16px; background: var(--panel); } /* natural shape, never cropped */
-.work-row h4 { margin: 0; font-size: 21px; font-weight: 500; letter-spacing: -.01em; }
-.work-row small { display: block; color: var(--muted); font-size: 14px; margin-top: 2px; }
-
-/* Selected work: one design = its main format large + the other formats below */
 .designs-list { margin-top: 20px; display: grid; gap: 18px; }
 .design { min-width: 0; border: 1.5px solid var(--line); border-radius: 28px; padding: 12px; }
 .design-info { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 6px 8px 14px; }
-.design-info h5 { margin: 0; font-size: 18px; font-weight: 500; letter-spacing: -.01em; }
+.design-info h4 { margin: 0; font-size: 18px; font-weight: 500; letter-spacing: -.01em; }
 .design-info p { margin: 2px 0 0; color: var(--muted); font-size: 15px; }
 .design-info small { color: var(--muted); font-size: 14px; white-space: nowrap; }
-/* all formats of one design packed into equal-height rows, sized by shape */
 .collage { display: flex; flex-wrap: wrap; gap: 8px; }
 .fmt {
   position: relative; margin: 0; overflow: hidden; cursor: zoom-in;
@@ -777,18 +643,58 @@ html.css-scroll .hero-card {
 }
 .fmt img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--soft); }
 .fmt:hover img { transform: scale(1.03); }
-.fmt figcaption {
-  position: absolute; left: 8px; bottom: 8px; max-width: calc(100% - 16px);
-  padding: 4px 10px; border-radius: 999px;
-  background: rgba(255, 255, 255, .9); color: var(--ink); font-size: 12px;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  opacity: 0; transform: translateY(4px); transition: opacity .3s, transform .3s var(--soft);
-}
-.fmt:hover figcaption { opacity: 1; transform: none; }
-@media (hover: none) { .fmt figcaption { opacity: 1; transform: none; } }
 @media (max-width: 720px) { .fmt { flex-basis: calc(var(--ar) * 100px); } }
 
-/* Enlarged format */
+.msets { padding: 12px; }
+.mset-bar { display: flex; align-items: center; gap: 10px; padding: 2px 4px 14px; }
+.mset-tabs { display: flex; align-items: center; gap: 4px; margin-right: auto; }
+.mset-tabs .mset-tab {
+  width: 22px; height: 22px; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 999px;
+  display: grid; place-items: center;
+}
+.mset-tabs .mset-tab::before {
+  content: ""; width: 8px; height: 8px; border-radius: 999px; background: var(--line);
+  transition: width .4s var(--spring), background-color .3s;
+}
+.mset-tabs .mset-tab:hover::before { background: var(--muted); }
+.mset-tabs .mset-tab[aria-selected="true"] { width: 34px; }
+.mset-tabs .mset-tab[aria-selected="true"]::before { width: 24px; background: var(--ink); }
+.mset-tab:focus-visible, .mset-arrow:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.mset-count { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mset-arrow {
+  width: 38px; height: 38px; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; color: var(--ink);
+  display: grid; place-items: center; cursor: pointer; transition: border-color .3s, transform .3s var(--spring);
+}
+.mset-arrow:hover { border-color: var(--ink); transform: scale(1.06); }
+.mset-arrow svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.mset-stage { display: grid; }
+.mset {
+  grid-area: 1 / 1; display: grid; grid-template-columns: 1fr .3fr; gap: 10px;
+  opacity: 0; visibility: hidden; transform: translateY(8px);
+  transition: opacity .45s var(--soft), transform .6s var(--soft), visibility 0s .45s;
+}
+.mset.is-on { opacity: 1; visibility: visible; transform: none; transition: opacity .45s var(--soft), transform .6s var(--soft), visibility 0s; }
+.mset .fmt { flex: none; max-width: none; border-radius: 14px; }
+.mset-landing { aspect-ratio: 2.12; }
+.mset-side { display: grid; grid-template-rows: .909fr .658fr; gap: 10px; min-height: 0; }
+.mset-side .fmt { aspect-ratio: auto; min-height: 0; }
+.mset-stage:has(.kv-set) { position: relative; aspect-ratio: 16 / 9; }
+.mset:has(.kv-set) { position: absolute; inset: 0; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; }
+.work-group { content-visibility: auto; contain-intrinsic-size: auto 640px; }
+.kv-set { display: grid; justify-items: center; gap: 10px; min-width: 0; width: 100%; }
+.kv-row { display: flex; gap: 10px; }
+.kv-row .fmt { flex: var(--ar) 1 0; min-width: 0; max-width: none; aspect-ratio: var(--ar); }
+.kv-row .fmt img { object-fit: contain; }
+@media (max-width: 720px) {
+  .msets { padding: 8px; }
+  .mset-stage:has(.kv-set) { aspect-ratio: 4 / 3; }
+  .mset { grid-template-columns: 1fr; gap: 8px; }
+  .mset-side { grid-template-rows: none; grid-template-columns: 1.1fr 1.52fr; gap: 8px; }
+  .mset-micro { aspect-ratio: 1.1; }
+  .mset-wa { aspect-ratio: 1.52; }
+  .mset-arrow { width: 34px; height: 34px; }
+}
+
 .lightbox {
   position: fixed; inset: 0; z-index: 10;
   display: grid; place-items: center; align-content: center; gap: 14px; padding: 24px;
@@ -798,19 +704,55 @@ html.css-scroll .hero-card {
 .lightbox.is-open { opacity: 1; visibility: visible; }
 .lightbox img { max-width: min(92vw, 1400px); max-height: 82svh; width: auto; height: auto; border-radius: 12px; transform: scale(.96); transition: transform .4s var(--soft); }
 .lightbox.is-open img { transform: none; }
+.lightbox video { max-width: min(92vw, 1400px); max-height: 82svh; border-radius: 12px; background: #000; cursor: default; }
+.reel-item video { pointer-events: none; }
+.lightbox [hidden] { display: none; }
+.reel { padding: 12px; }
+.reel-stage { display: grid; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; background: #0E1116; }
+.reel-item {
+  grid-area: 1 / 1; margin: 0; position: relative; display: grid; place-items: center; min-height: 0; cursor: zoom-in;
+  opacity: 0; visibility: hidden; transition: opacity .45s var(--soft), visibility 0s .45s;
+}
+.reel-item.is-on { opacity: 1; visibility: visible; transition: opacity .45s var(--soft), visibility 0s; }
+.reel-item video, .reel-item img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+.reel-play {
+  position: absolute; right: 14px; bottom: 14px; width: 40px; height: 40px; border-radius: 999px;
+  display: grid; place-items: center; background: rgba(255, 255, 255, .9); color: var(--ink);
+  opacity: 0; transform: scale(.9); transition: opacity .3s, transform .3s var(--spring); pointer-events: none;
+}
+.reel-play svg { width: 18px; height: 18px; fill: currentColor; margin-left: 2px; }
+.reel-item:hover .reel-play { opacity: 1; transform: none; }
+.reel-bar { display: flex; align-items: center; gap: 10px; padding: 12px 2px 2px; }
+.reel-thumbs { display: flex; gap: 6px; margin-right: auto; overflow-x: auto; scrollbar-width: none; padding: 3px; min-width: 0; }
+.reel-thumbs::-webkit-scrollbar { display: none; }
+.reel-thumb {
+  flex: none; width: 64px; height: 44px; padding: 0; border: 0; border-radius: 10px; overflow: hidden; cursor: pointer;
+  background: var(--panel); opacity: .5; transition: opacity .3s, box-shadow .3s;
+}
+.reel-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.reel-thumb:hover { opacity: .85; }
+.reel-thumb[aria-selected="true"] { opacity: 1; box-shadow: 0 0 0 2px var(--ink); }
+.reel-thumb:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.reel-bar .mset-count { flex: none; }
+.reel-bar .mset-arrow { flex: none; }
+@media (hover: none) { .reel-play { opacity: 1; transform: none; } }
+@media (max-width: 720px) {
+  .reel { padding: 8px; }
+  .reel-stage { aspect-ratio: 4 / 3; }
+  .reel-thumb { width: 52px; height: 38px; }
+  .reel-bar .mset-count { display: none; }
+}
 .lightbox p { color: #fff; font-size: 15px; }
 
-/* Simple gallery for a group that only lists images: justified rows, never cropped */
-.work-groups { display: grid; gap: 56px; }
-.work-group-head h4 { margin: 0; font-size: clamp(20px, 2vw, 24px); font-weight: 500; letter-spacing: -.015em; }
+.work-groups { display: grid; grid-template-columns: minmax(0, 1fr); gap: 56px; }
+.work-group-head h3 { margin: 0; font-size: clamp(20px, 2vw, 24px); font-weight: 500; letter-spacing: -.015em; }
 .work-group-head p { margin: 4px 0 0; color: var(--muted); }
 .jgallery { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 12px; }
 .jgallery figure {
   margin: 0; overflow: hidden; border-radius: 18px; background: var(--panel);
-  /* width grows with the image's shape, so every image in a row is the same height */
   flex: var(--ar) var(--ar) calc(var(--ar) * 230px);
   aspect-ratio: var(--ar);
-  max-width: calc(var(--ar) * 340px); /* a short last row won't blow up past 340px tall */
+  max-width: calc(var(--ar) * 340px);
 }
 .jgallery img { width: 100%; height: 100%; object-fit: cover; }
 @media (max-width: 720px) { .jgallery figure { flex-basis: calc(var(--ar) * 150px); } }
@@ -821,7 +763,6 @@ html.css-scroll .hero-card {
 .did-list p { color: var(--muted); line-height: 1.55; }
 .sheet-empty { padding: 28px; border-radius: var(--r-md); background: var(--panel); color: var(--muted); }
 
-/* ---------- Case study (thesis): numbered chapters ---------- */
 .cs { margin-top: 72px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 88px; }
 .cs-step { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
 .cs figure { margin: 0; }
@@ -835,7 +776,6 @@ html.css-scroll .hero-card {
 .cs-head h3 { margin: 0; font-size: clamp(24px, 2.6vw, 32px); font-weight: 500; letter-spacing: -.025em; line-height: 1.2; }
 .cs-text { color: var(--muted); line-height: 1.6; max-width: 62ch; }
 .cs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
-/* placeholder: a dashed slot that says what goes in it */
 .cs-ph {
   aspect-ratio: var(--ar); display: grid; place-items: center; padding: 20px; text-align: center;
   border: 2px dashed #CBD3DA; border-radius: 24px;
@@ -849,7 +789,6 @@ html.css-scroll .hero-card {
 .cs-media img { width: 100%; height: auto; display: block; }
 .cs-media video { width: 100%; aspect-ratio: var(--ar); object-fit: cover; display: block; }
 .cs-media figcaption { padding: 10px 14px; background: #fff; color: var(--muted); font-size: 14px; }
-/* user flow: numbered chips joined by arrows, wrapping on small screens */
 .cs-flow { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 12px 8px; align-items: center; }
 .cs-flow li {
   display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px 10px 10px; border-radius: 999px;
@@ -859,16 +798,13 @@ html.css-scroll .hero-card {
 .cs-flow li:not(:last-child)::after { content: "→"; margin: 0 -2px 0 14px; color: var(--orange); font-weight: 600; }
 .cs-flow li:last-child { background: var(--ink); color: #fff; box-shadow: none; }
 .cs-flow li:last-child span { background: var(--sun); color: var(--ink); }
-/* cards: tools, insights, results */
 .cs-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
 .cs-cards div { display: grid; gap: 4px; align-content: start; padding: 18px 20px; border-radius: 22px; background: var(--panel); }
 .cs-cards b { font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
 .cs-cards span { color: var(--muted); font-size: 14px; line-height: 1.45; }
-/* code */
 .cs-code { margin: 0; border-radius: 22px; overflow: hidden; background: #14202B; color: #E6EDF3; }
 .cs-code figcaption { padding: 10px 18px; font-size: 13px; color: #9FB0BF; border-bottom: 1px solid rgba(255, 255, 255, .08); }
 .cs-code pre { margin: 0; padding: 18px; overflow-x: auto; font: 13.5px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-/* key moments: clip beside its caption, alternating sides */
 .cs-moment { display: grid; grid-template-columns: 1.35fr 1fr; gap: 28px; align-items: center; }
 .cs-moment.is-flip > :first-child { order: 2; }
 .cs-moment h4 { margin: 10px 0 6px; font-size: 21px; font-weight: 500; letter-spacing: -.015em; }
@@ -886,18 +822,14 @@ html.css-scroll .hero-card {
   .cs-grid .cs-ph { padding: 12px; }
 }
 
-/* Sheet children rise in one after another once it has slid up */
-.sheet .stagger { opacity: 0; transform: translateY(24px); transition: opacity .6s var(--soft), transform .9s var(--soft); transition-delay: calc(var(--i) * 55ms + 300ms); }
+.sheet .stagger { opacity: 0; transform: translateY(24px); transition: opacity .6s var(--soft), transform .9s var(--soft); transition-delay: min(calc(var(--i) * 55ms + 300ms), 900ms); }
 .sheet.is-open .stagger { opacity: 1; transform: none; }
 
 @media (max-width: 720px) {
   .sheet-rows > div, .did-list li { grid-template-columns: 1fr; gap: 4px; }
-  .work-row { grid-template-columns: 1fr; gap: 14px; }
   .sheet-close { margin-right: 16px; }
-  .sheet-body > .sheet-page { border-radius: 30px 30px 0 0; padding-top: 84px; } /* room for the close button */
+  .sheet-body > .sheet-page { border-radius: 30px 30px 0 0; padding-top: 84px; }
 }
-
-/* ---------- Responsive ---------- */
 
 @media (max-width: 960px) {
   .about-row { grid-template-columns: 1fr; gap: 22px; }
@@ -906,7 +838,6 @@ html.css-scroll .hero-card {
 
 @media (max-width: 720px) {
   body { font-size: 16px; }
-  /* fixed bottom bar must not sit inside a transformed or blurred parent */
   .nav, .nav.is-scrolled { padding: 6px; translate: none; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
   .nav-cta { height: 44px; padding: 0 18px; }
   .nav-name img { width: 44px; height: 44px; }
@@ -924,18 +855,24 @@ html.css-scroll .hero-card {
   .projects { grid-template-columns: 1fr; }
   .project { border-radius: 30px; }
   .project-info { padding: 18px 22px 24px; }
-  .btn-soft { height: 46px; padding: 0 20px; font-size: 15px; }
   .hero-name .line + .line { padding-left: 0; }
   .hero-bottom { flex-direction: column; align-items: flex-start; gap: 10px; }
   .hero-meta { justify-items: start; text-align: left; }
   .cols { grid-template-columns: 1fr; gap: 26px; }
   .about-row { padding: 34px 0; }
-  .stat { width: 88px; }
-  .stat b { width: 78px; font-size: 20px; }
   .footer { padding-bottom: 96px; }
-  .site-footer .footer-inner { padding-bottom: 96px; } /* room for the bottom nav */
+  .site-footer .footer-inner { padding-bottom: 96px; }
   #main { border-radius: 0 0 32px 32px; }
   .site-footer.contact-card { --footer-gap: 88px; --corner: 32px; }
+}
+
+.play-art img, .fmt img, .jgallery img, .pm-piece img, .cs-media img { opacity: 0; transition: opacity .5s var(--soft), transform 1s var(--soft); }
+.play-art img.is-loaded, .fmt img.is-loaded, .jgallery img.is-loaded, .pm-piece img.is-loaded, .cs-media img.is-loaded { opacity: 1; }
+
+@media (hover: none) {
+  .btn:hover, .play-arrows button:hover:not(:disabled), .pm-close:hover, .sheet-close:hover, .pm-nav:hover,
+  .nav-name:hover img, .play-card:hover .play-art img, .play-card:hover .play-preview,
+  .project:hover .project-cover, .project:hover .logo, .fmt:hover img, .to-top:hover span { transform: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -943,3 +880,6 @@ html.css-scroll .hero-card {
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
   .reveal { opacity: 1; transform: none; }
 }
+
+.sheet-link { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; transition: text-decoration-color .2s; }
+.sheet-link:hover { text-decoration-color: currentColor; }

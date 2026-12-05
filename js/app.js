@@ -1,11 +1,3 @@
-/*
- * Farrel Fadillah · rounded portfolio
- * Plain JS, no libraries. Sections:
- *   1. Hero letters      4. Navigation
- *   2. Colour fields     5. Scroll reveals
- *   3. Clock             6. Projects + sheet
- *                        7. Copy email + confetti
- */
 (() => {
   "use strict";
 
@@ -15,8 +7,6 @@
   const lerp = (a, b, t) => a + (b - a) * t;
   const clamp01 = (v) => Math.min(1, Math.max(0, v));
   const clampN = (v, min, max) => Math.min(max, Math.max(min, v));
-
-  /* ---------- 1. Hero letters ---------- */
 
   let charIndex = 0;
   $$("[data-split]").forEach((line) => {
@@ -32,27 +22,21 @@
     }
   });
 
-  // Letters rise in a soft wave around the pointer. Each letter is its own
-  // spring, so neighbours follow with a little lag and everything settles
-  // smoothly when the pointer leaves.
   const nameEl = $(".hero-name");
   const chars = $$(".char", nameEl).map((el) => ({ el, cx: 0, cy: 0, h: 1, y: 0, vy: 0, r: 0, vr: 0, s: 1, vs: 0 }));
   const pointer = { x: 0, y: 0, active: false };
   let waveRunning = false, lastT = 0;
-  // Floating: the letters drift constantly and slowly, like they're floating
-  // in water. It never stops; the cursor wave is added on top of it.
-  const FLOAT_SPEED = 0.55; // lower = slower drift
-  const FLOAT_LIFT = 0.03;  // how far letters bob, as a share of letter height
-  const FLOAT_TILT = 1.6;   // degrees of gentle rocking
+  let pagePaused = false;
+  const FLOAT_SPEED = 0.55;
+  const FLOAT_LIFT = 0.03;
+  const FLOAT_TILT = 1.6;
   let heroOnScreen = true;
-  // The rise-in intro also runs on these springs, so it flows straight into
-  // the floating with no pause. Each letter starts below its line, tilted.
   let introStart = null, startIntro = null;
 
   const measure = () => chars.forEach((c) => {
     const r = c.el.getBoundingClientRect();
     c.cx = r.left + r.width / 2;
-    c.cy = r.top + r.height / 2 - c.y; // measure the resting position
+    c.cy = r.top + r.height / 2 - c.y;
     c.h = r.height;
   });
 
@@ -63,32 +47,29 @@
     const s = (t / 1000) * FLOAT_SPEED;
     chars.forEach((c, i) => {
       if (introStart !== null && t < introStart + c.delay) {
-        // still waiting for this letter's turn: hold it below the line
         c.y = c.h * 1.15; c.r = 12; c.vy = c.vr = 0;
         c.el.style.transform = `translate3d(0, ${c.y.toFixed(2)}px, 0) rotate(12deg)`;
         moving = true;
         return;
       }
-      // two slow, out-of-step swells per letter, so the drift never looks mechanical
       let ty = -c.h * FLOAT_LIFT * (Math.sin(s * 1.6 - i * 0.45) * 0.7 + Math.sin(s * 0.9 + i * 1.3) * 0.3);
       let tr = FLOAT_TILT * Math.sin(s * 1.2 - i * 0.5 + 1.1);
       let ts = 1;
       if (pointer.active) {
-        const dx = (pointer.x - c.cx) / (c.h * 0.8); // distance in letter-ish units
+        const dx = (pointer.x - c.cx) / (c.h * 0.8);
         const dy = (pointer.y - c.cy) / (c.h * 1.1);
-        const f = Math.exp(-(dx * dx) / 2) * Math.exp(-(dy * dy) / 2); // gaussian falloff
-        ty += -c.h * 0.2 * f;              // rise
-        tr += clampN(-dx, -1, 1) * 7 * f;  // lean toward the pointer
-        ts += 0.1 * f;                     // swell
+        const f = Math.exp(-(dx * dx) / 2) * Math.exp(-(dy * dy) / 2);
+        ty += -c.h * 0.2 * f;
+        tr += clampN(-dx, -1, 1) * 7 * f;
+        ts += 0.1 * f;
       }
-      // springs: stiffness 160, damping 16 (soft, barely overshoots)
       c.vy += (160 * (ty - c.y) - 16 * c.vy) * dt; c.y += c.vy * dt;
       c.vr += (160 * (tr - c.r) - 16 * c.vr) * dt; c.r += c.vr * dt;
       c.vs += (160 * (ts - c.s) - 16 * c.vs) * dt; c.s += c.vs * dt;
       if (Math.abs(c.vy) + Math.abs(c.y - ty) > 0.05 || Math.abs(c.vr) + Math.abs(c.r - tr) > 0.01) moving = true;
       c.el.style.transform = `translate3d(0, ${c.y.toFixed(2)}px, 0) rotate(${c.r.toFixed(2)}deg) scale(${c.s.toFixed(4)})`;
     });
-    if (moving || pointer.active || heroOnScreen) requestAnimationFrame(stepWave);
+    if (!pagePaused && (moving || pointer.active || heroOnScreen)) requestAnimationFrame(stepWave);
     else waveRunning = false;
   };
   const kick = () => {
@@ -109,7 +90,6 @@
     heroCard.addEventListener("pointerleave", () => { pointer.active = false; });
     addEventListener("scroll", () => { if (pointer.active) measure(); }, { passive: true });
     addEventListener("resize", measure);
-    // the springs run the intro: letters spring up one after another, then float
     chars.forEach((c, i) => { c.delay = 150 + i * 45; c.el.style.transition = "none"; });
     startIntro = () => {
       chars.forEach((c) => (c.el.style.transform = "none"));
@@ -120,27 +100,17 @@
       });
       introStart = performance.now();
       kick();
-      // let letters move past their line once they've all risen
       setTimeout(() => nameEl.classList.add("is-live"), 150 + chars.length * 45 + 900);
     };
-    // keep the idle wave running only while the hero is on screen
-    // and pause it once the hero is about a third scrolled away (it's blurred by then), which
-    // keeps phones from redrawing blurred, moving letters on every frame of the scroll
     new IntersectionObserver(([en]) => { heroOnScreen = en.intersectionRatio > 0.7; if (heroOnScreen) kick(); }, { threshold: [0, 0.7, 1] }).observe(heroCard);
   }
 
-  // Start the intro once fonts are in (or after a short wait), so nothing jumps.
   const ready = () => requestAnimationFrame(() => requestAnimationFrame(() => {
     document.body.classList.add("is-ready");
     if (startIntro) startIntro();
   }));
   Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise((r) => setTimeout(r, 1200))]).then(ready);
 
-  /* ---------- 2. Colour fields ---------- */
-
-  // Each field is a tiny canvas (about 80px wide) stretched over its card. Blobs
-  // drift on slow sine waves and lean toward the pointer. x/y are offsets from
-  // the centre as a share of width/height; r is the radius as a share of width.
   const fields = [
     {
       root: $(".hero-card"),
@@ -174,8 +144,8 @@
     f.canvas = $(".field", f.root);
     f.ctx = f.canvas.getContext("2d");
     f.visible = false;
-    f.px = 0; f.py = 0; // pointer target (-0.5..0.5)
-    f.cx = 0; f.cy = 0; // eased pointer
+    f.px = 0; f.py = 0;
+    f.cx = 0; f.cy = 0;
     f.blobs.forEach((b) => (b.phase = Math.random() * Math.PI * 2));
     const size = () => {
       const r = f.root.getBoundingClientRect();
@@ -198,7 +168,7 @@
     ctx.fillStyle = f.base;
     ctx.fillRect(0, 0, w, h);
     f.blobs.forEach((b, i) => {
-      const dir = i % 2 ? -1 : 1; // neighbours lean opposite ways, for depth
+      const dir = i % 2 ? -1 : 1;
       const x = (0.5 + b.x + Math.sin(s * b.sp * 2 + b.phase) * b.ax + f.cx * f.follow * dir * (1 + i * 0.5)) * w;
       const y = (0.5 + b.y + Math.cos(s * b.sp * 1.6 + b.phase) * b.ay + f.cy * f.follow * dir * (1 + i * 0.5)) * h;
       const r = b.r * w * (1 + Math.sin(s * b.sp + b.phase) * 0.08);
@@ -215,7 +185,7 @@
   const drawFields = (t) => {
     const s = t / 1000;
     for (const f of fields) {
-      if (!f.visible) continue;
+      if (!f.visible || pagePaused) continue;
       f.cx = lerp(f.cx, f.px, 0.04);
       f.cy = lerp(f.cy, f.py, 0.04);
       paint(f, s);
@@ -225,8 +195,6 @@
   if (reduceMotion) fields.forEach((f) => paint(f, 0));
   else requestAnimationFrame(drawFields);
 
-  /* ---------- Portrait: show the placeholder until images/portrait.jpg exists ---------- */
-
   const portrait = $(".story-photo img");
   if (portrait) {
     const drop = () => portrait.remove();
@@ -234,29 +202,20 @@
     if (portrait.complete && !portrait.naturalWidth) drop();
   }
 
-  /* ---------- 3. Clock (Jakarta time) ---------- */
-
   const clock = $("#clock");
-  // 12-hour Jakarta time, e.g. "10:24 AM"
   const fmt = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Asia/Jakarta" });
   const tick = () => clock && (clock.textContent = fmt.format(new Date()));
   tick();
   setInterval(tick, 15000);
 
-  /* ---------- 4. Navigation ---------- */
-
   const nav = $("#nav");
   const links = $$(".nav-links a");
   const linkBox = $(".nav-links");
   const bean = $(".nav-bean");
-  // The bar stays put; it just gains a frosted background once you scroll.
-  // The hero blurs out as it leaves and a soft blur fades in along the top edge.
   const root = document.documentElement;
   const heroEl = $(".hero");
   const mainEl = $("#main");
   let blurTick = false;
-  // Sizes are measured only when they change, never during a scroll frame: reading layout
-  // right after writing styles forced a full relayout on every frame, which phones felt.
   let heroH = 0, heroEnd = 1, mainEnd = 0;
   const measureSizes = () => {
     heroH = heroEl.offsetHeight;
@@ -265,26 +224,20 @@
     const changed = root.style.getPropertyValue("--hero-h") !== `${heroH}px` || root.style.getPropertyValue("--hero-end") !== `${heroEnd}px`;
     root.style.setProperty("--hero-h", `${heroH}px`);
     root.style.setProperty("--hero-end", `${heroEnd}px`);
-    // Chrome keeps an animation's old scroll range when only the variables change, so restart
-    // them, but only when the sizes really moved (a restart re-runs the hero blur for a frame)
     if (cssScroll && changed) { root.classList.remove("css-scroll"); void root.offsetWidth; root.classList.add("css-scroll"); }
     onScroll();
   };
-  // Where the browser supports scroll-driven animations, the hero's pin, blur and fade run in
-  // CSS together with the scroll itself, so on phones they don't trail a frame behind the finger.
   const cssScroll = !reduceMotion && !!(window.CSS && CSS.supports && CSS.supports("animation-timeline: scroll()"));
   if (cssScroll) root.classList.add("css-scroll");
   const updateBlur = () => {
     blurTick = false;
     const y = scrollY;
     if (!cssScroll) {
-      const out = clamp01((y - heroEnd * 0.25) / (heroEnd * 0.75)); // stays sharp for the first stretch
+      const out = clamp01((y - heroEnd * 0.25) / (heroEnd * 0.75));
       root.style.setProperty("--hero-out", (out * out * (3 - 2 * out)).toFixed(3));
-      // hero text holds still on screen while the box scrolls up past it
       root.style.setProperty("--hero-y", `${Math.min(Math.max(y, 0), heroH).toFixed(1)}px`);
     }
     root.style.setProperty("--edge-blur", clamp01(y / 120).toFixed(3));
-    // the light wash fades out once the page has scrolled off and the navy footer sits under the bar
     root.style.setProperty("--edge-wash", clamp01((mainEnd - y) / 104).toFixed(3));
   };
   const onScroll = () => {
@@ -307,19 +260,15 @@
   const visible = new Map();
   const sectionIO = new IntersectionObserver((entries) => {
     entries.forEach((en) => visible.set(en.target, en.isIntersecting));
-    // last match wins, so a row inside a section (Experience in About) can take over
     const current = [...sections].reverse().find((sec) => visible.get(sec));
     moveBean(current ? links.find((a) => (a.dataset.spy || a.getAttribute("href")) === `#${current.id}`) : null);
   }, { rootMargin: "-45% 0px -50% 0px" });
   sections.forEach((s) => sectionIO.observe(s));
   addEventListener("resize", () => moveBean($(".nav-links a.is-active")));
 
-  /* ---------- 6. Projects (rendered before reveals so cards animate in too) ---------- */
-
   const work = window.WORK || [];
   const projectsEl = $("#projects");
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const statsHTML = (stats) => `<div class="stats">${stats.map(([n, l]) => `<div class="stat"><b>${esc(n)}</b><small>${esc(l)}</small></div>`).join("")}</div>`;
 
   const logoHTML = (p) =>
     p.logo
@@ -338,11 +287,12 @@
       </div>
     </div>`).join("");
 
-  /* ---------- 6a. Play row: arrows scroll it a card at a time ---------- */
-
-  // Lighter copies of the Play media live in images/play/opt (the originals stay untouched):
-  // WebP stills, re-encoded MP4s, "-sm" stills for cards and thumbnails, and short
-  // "-preview" clips for the hover previews. Anything not listed here loads as-is.
+  const TOOLS = {
+    illustrator: "Adobe Illustrator", photoshop: "Adobe Photoshop", premiere: "Adobe Premiere Pro", aftereffects: "Adobe After Effects",
+    blender: "Blender", unity: "Unity", maya: "Autodesk Maya", "3dsmax": "3ds Max", ue5: "Unreal Engine 5",
+  };
+  const toolsHTML = (list) => (list || []).filter((t) => TOOLS[t]).map((t) =>
+    `<li><img src="images/tools/${t}.svg?v=2" alt="" width="22" height="22" decoding="async"><span>${TOOLS[t]}</span></li>`).join("");
   const PLAY_OPT = new Set(["forest-shrine-1","forest-shrine-2","forest-shrine-3","forest-shrine-4","lost-castle-1","lost-castle-2","lost-castle-3","lost-castle-4","lost-castle-5","ue5-lighting-1","ue5-lighting-2","ue5-lighting-3","ue5-lighting-4","wasteland-1","wasteland-2","wasteland-3","wasteland-4","wasteland-5","wasteland-6","wasteland-7","wolverine-1","wolverine-2","wolverine-3"]);
   const optOf = (src, variant = "") => {
     const m = src && /^images\/play\/([^/]+)\.(jpe?g|png|mp4)$/i.exec(src);
@@ -367,7 +317,6 @@
     prev.addEventListener("click", () => playRow.scrollBy({ left: -step(), behavior: "smooth" }));
     next.addEventListener("click", () => playRow.scrollBy({ left: step(), behavior: "smooth" }));
     playRow.addEventListener("scroll", sync, { passive: true });
-    // hover a card (mouse only) and a short muted clip of the project plays over its picture
     if (!reduceMotion && matchMedia("(hover: hover) and (pointer: fine)").matches) {
       const clipOf = (c) => { const p = play[+c.dataset.index]; const v = p && (p.media || []).find((m) => m.video); return v && optOf(v.video, "-preview"); };
       const startPreview = (c) => {
@@ -401,13 +350,10 @@
     sync();
   }
 
-  /* ---------- 5. Scroll reveals ---------- */
-
   const revealIO = new IntersectionObserver((entries) => {
     let n = 0;
     entries.forEach((en) => {
       if (!en.isIntersecting) return;
-      // stagger things that arrive together; work cards get a longer, clearer step
       const step = en.target.classList.contains("project") ? 160 : 90;
       en.target.style.setProperty("--d", `${n++ * step}ms`);
       en.target.classList.add("in");
@@ -416,21 +362,14 @@
   }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
   $$(".reveal").forEach((el) => revealIO.observe(el));
 
-  // Once something has revealed, drop its delay so hover feels instant.
   document.addEventListener("transitionend", (e) => {
     if (e.target.classList && e.target.classList.contains("in")) e.target.style.removeProperty("--d");
   });
-
-  /* ---------- 6b. Project sheet ---------- */
 
   const sheet = $("#sheet");
   const sheetBody = $("#sheet-body");
   let lastFocus = null;
 
-  // Full-screen project panel, laid out simply: the logo on top, then
-  // one headline, a few labelled rows, the work itself and what I did.
-  // Optional fields in work-data.js: `headline` (wrap words in *stars* to
-  // highlight them) and `hero` (an image to use as the art band).
   const sheetHTML = (p) => {
     let i = 0;
     const st = () => `class="stagger" style="--i:${i++}"`;
@@ -440,19 +379,80 @@
       ? `<img class="cover" src="${esc(p.hero)}" alt="">`
       : `<div class="art-logo">${logo}</div>`;
     const headline = esc(p.headline || p.title).replace(/\*(.+?)\*/g, "<mark>$1</mark>");
-    // Selected work: company > groups > designs > formats (see work-data.js).
-    // All of a design's formats are laid out together in one box, packed into
-    // rows of equal height by their own shape (stories, feeds, banners...),
-    // so nothing is cropped and there's nothing to click through. Click any
-    // format to see it big. A group can also just list `images`.
-    const fmtFig = (f, alt) => `<figure class="fmt" style="--ar:${f.ratio || 1}" data-src="${esc(f.src)}" data-label="${esc(f.label || "")}"><img src="${esc(f.src)}" alt="${esc(alt + (f.label ? ", " + f.label : ""))}" loading="lazy" decoding="async" onload="this.parentNode.style.setProperty('--ar', (this.naturalWidth / this.naturalHeight).toFixed(3))">${f.label ? `<figcaption>${esc(f.label)}</figcaption>` : ""}</figure>`;
+    const fmtFig = (f, alt) => `<figure class="fmt" style="--ar:${f.ratio || 1}" data-src="${esc(f.src)}" data-label="${esc(f.label || "")}"><img src="${esc(f.src)}" alt="${esc(alt + (f.label ? ", " + f.label : ""))}" loading="lazy" decoding="async" onload="this.parentNode.style.setProperty('--ar', (this.naturalWidth / this.naturalHeight).toFixed(3))"></figure>`;
+    const setFig = (src, label, cls, lazy) => `<figure class="fmt ${cls}" data-src="${esc(src)}" data-label="${esc(label)}">${pic(src, label, lazy)}</figure>`;
+    const kvRows = (fs, lazy, perRow) => {
+      if (perRow) {
+        const rows = []; for (let j = 0; j < fs.length; j += perRow) rows.push(fs.slice(j, j + perRow));
+        const w = (row) => Math.min(100, row.reduce((a, f) => a + (f.ratio || 1), 0) / 2.6 * 100).toFixed(1);
+        return `<div class="kv-set">${rows.map((row) => `<div class="kv-row" style="width:${w(row)}%">${row.map((f) =>
+          `<figure class="fmt" style="--ar:${f.ratio || 1}" data-src="${esc(f.src)}" data-label="">${pic(f.src, f.alt || "", lazy)}</figure>`).join("")}</div>`).join("")}</div>`;
+      }
+      const wide = fs.filter((f) => (f.ratio || 1) >= 2.5);
+      fs = fs.filter((f) => (f.ratio || 1) < 2.5);
+      const rs = fs.map((f) => f.ratio || 1);
+      const total = rs.reduce((a, b) => a + b, 0);
+      const n = Math.min(fs.length, Math.max(1, Math.round(total / 3.4)));
+      const rows = [[]]; let sum = 0, left = total;
+      fs.forEach((f, j) => {
+        const target = left / (n - rows.length + 1);
+        if (rows[rows.length - 1].length && rows.length < n && sum + rs[j] / 2 > target) { left -= sum; rows.push([]); sum = 0; }
+        rows[rows.length - 1].push(f); sum += rs[j];
+      });
+      if (!rows[0].length) rows.shift();
+      wide.forEach((f) => {
+        const last = rows[rows.length - 1], r = f.ratio || 1;
+        if (last && last.length === 1 && last.wide && (last[0].ratio || 1) + r <= 6.8) last.push(f);
+        else { const row = [f]; row.wide = true; rows.push(row); }
+      });
+      const w = (row) => Math.min(100, row.reduce((a, f) => a + (f.ratio || 1), 0) / (row.wide ? 4.2 : 2.6) * 100).toFixed(1);
+      return `<div class="kv-set">${rows.map((row) => `<div class="kv-row" style="width:${w(row)}%">${row.map((f) =>
+        `<figure class="fmt" style="--ar:${f.ratio || 1}" data-src="${esc(f.src)}" data-label="">${pic(f.src, f.alt || "", lazy)}</figure>`).join("")}</div>`).join("")}</div>`;
+    };
+    const thumbOf = (src) => "images/thumbs/" + String(src).replace(/^images\//, "").replace(/\.\w+$/, ".webp");
+    const pic = (src, alt, later) => `<img ${later ? "data-src" : "src"}="${esc(src)}" alt="${esc(alt)}" decoding="async">`;
+    const galleryBar = (thumbs, cls, label) => `<div class="reel-bar">
+          <div class="reel-thumbs" role="tablist" aria-label="${label}">${thumbs.map((src, k) =>
+            `<button class="reel-thumb ${cls}" type="button" role="tab" data-k="${k}" aria-label="${k + 1} of ${thumbs.length}" aria-selected="${k ? "false" : "true"}" tabindex="${k ? -1 : 0}"><img src="${esc(thumbOf(src))}" onerror="this.onerror=null;this.src='${esc(src)}'" alt="" loading="lazy" decoding="async"></button>`).join("")}</div>
+          <span class="mset-count" aria-hidden="true">1 / ${thumbs.length}</span>
+          <button class="mset-arrow ${cls === "mset-tab" ? "mset-prev" : "reel-prev"}" type="button" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button class="mset-arrow ${cls === "mset-tab" ? "mset-next" : "reel-next"}" type="button" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>`;
+    const setsHTML = (d) => `<article class="design msets stagger" style="--i:${i++}">
+        <div class="mset-stage">${d.sets.map((s, k) => `
+          <div class="mset${k ? "" : " is-on"}" role="tabpanel" aria-label="Set ${k + 1}" data-k="${k}"${k ? ' aria-hidden="true"' : ""}>
+            ${s.formats ? kvRows(s.formats, k, s.perRow) : `${setFig(s.landing, "Landing site", "mset-landing", k)}
+            <div class="mset-side">
+              ${setFig(s.microsite, "Microsite", "mset-micro", k)}
+              ${setFig(s.wa, "WA blast", "mset-wa", k)}
+            </div>`}
+          </div>`).join("")}
+        </div>
+        ${galleryBar(d.sets.map((s) => (s.formats ? s.formats[0].src : s.landing)), "mset-tab", "Sets")}
+      </article>`;
+    const arrows = (n) => `<span class="mset-count" aria-hidden="true">1 / ${n}</span>
+          <button class="mset-arrow reel-prev" type="button" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button class="mset-arrow reel-next" type="button" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`;
+    const reelHTML = (d) => `<article class="design reel stagger" style="--i:${i++}">
+        <div class="reel-stage">${d.reel.map((m, k) => `
+          <figure class="reel-item${k ? "" : " is-on"}" data-k="${k}"${k ? ' aria-hidden="true"' : ""}>
+            ${m.video
+              ? `<video muted loop playsinline preload="none" poster="${esc(m.poster)}" data-src="${esc(m.video)}" disablepictureinpicture controlslist="nodownload nofullscreen noremoteplayback" aria-label="${esc(m.alt || "")}"></video><span class="reel-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>`
+              : pic(m.src, m.alt || "", k)}
+          </figure>`).join("")}
+        </div>
+        ${galleryBar(d.reel.map((m) => m.poster || m.src), "", "Pieces")}
+      </article>`;
     const designHTML = (d) => {
+      if (d.sets && d.sets.length) return setsHTML(d);
+      if (d.reel && d.reel.length) return reelHTML(d);
       const f = d.formats || [];
       if (!f.length) return "";
+      if (!d.collage) return reelHTML({ reel: f.map((x) => ({ src: x.src, alt: [d.title, x.label].filter(Boolean).join(", ") || p.name })) });
       return `<article class="design stagger" style="--i:${i++}">
-        <div class="design-info">
-          <div><h5>${esc(d.title || "")}</h5>${d.note ? `<p>${esc(d.note)}</p>` : ""}</div>
-        </div>
+        ${d.title || d.note ? `<div class="design-info">
+          <div><h4>${esc(d.title || "")}</h4>${d.note ? `<p>${esc(d.note)}</p>` : ""}</div>
+        </div>` : ""}
         <div class="collage">${f.map((x) => fmtFig(x, d.title || p.name)).join("")}</div>
       </article>`;
     };
@@ -461,15 +461,14 @@
     const works = groups.length
       ? `<div class="work-groups">${groups.map((g) => `
           <div class="work-group">
-            ${g.title || g.subtitle ? `<div class="work-group-head stagger" style="--i:${i++}">${g.title ? `<h4>${esc(g.title)}</h4>` : ""}${g.subtitle ? `<p>${esc(g.subtitle)}</p>` : ""}</div>` : ""}
+            ${g.title || g.subtitle ? `<div class="work-group-head stagger" style="--i:${i++}">${g.title ? `<h3>${esc(g.title)}</h3>` : ""}${g.subtitle ? `<p>${esc(g.subtitle)}</p>` : ""}</div>` : ""}
             ${g.designs ? `<div class="designs-list">${g.designs.map(designHTML).join("")}</div>` : ""}
             ${g.images && g.images.length ? galleryHTML(g.images) : ""}
           </div>`).join("")}</div>`
       : `<p class="sheet-empty" ${st()}>${esc(p.emptyNote || "Renders from the 3D greeting series are coming soon.")}</p>`;
-    // Case study (e.g. the thesis): numbered chapters that tell the story top to bottom
     const csMedia = (m) => {
       if (m.ph) return `<figure class="cs-ph" style="--ar:${esc(m.ratio || "16/9")}"><div><b>${esc(m.ph)}</b>${m.hint ? `<span>${esc(m.hint)}</span>` : ""}</div></figure>`;
-      if (m.clip) return `<figure class="cs-media" style="--ar:${esc(m.ratio || "16/9")}"><video src="${esc(m.clip)}" ${m.poster ? `poster="${esc(m.poster)}"` : ""} autoplay muted loop playsinline preload="metadata"></video>${m.caption ? `<figcaption>${esc(m.caption)}</figcaption>` : ""}</figure>`;
+      if (m.clip) return `<figure class="cs-media" style="--ar:${esc(m.ratio || "16/9")}"><video data-src="${esc(m.clip)}" ${m.poster ? `poster="${esc(m.poster)}"` : ""} muted loop playsinline preload="none" disablepictureinpicture controlslist="nodownload nofullscreen noremoteplayback"></video>${m.caption ? `<figcaption>${esc(m.caption)}</figcaption>` : ""}</figure>`;
       if (m.src) return `<figure class="cs-media"><img src="${esc(m.src)}" alt="${esc(m.caption || p.name)}" loading="lazy" decoding="async">${m.caption ? `<figcaption>${esc(m.caption)}</figcaption>` : ""}</figure>`;
       if (m.flow) return `<ol class="cs-flow">${m.flow.map((f, k) => `<li><span>${String(k + 1).padStart(2, "0")}</span>${esc(f)}</li>`).join("")}</ol>`;
       if (m.code) return `<figure class="cs-code"><figcaption>${esc(m.lang || "Code")}</figcaption><pre><code>${esc(m.code)}</code></pre></figure>`;
@@ -507,60 +506,74 @@
           <div ${st()}><dt>Position</dt><dd>${esc(p.role)}</dd></div>
           <div ${st()}><dt>Overview</dt><dd>${esc(p.intro)}</dd></div>
           <div ${st()}><dt>Categories</dt><dd class="cats">${p.discipline.split(" · ").map((c) => `<span>${esc(c)}</span>`).join("")}</dd></div>
+          ${p.tools && p.tools.length ? `<div ${st()}><dt>Tools</dt><dd><ul class="tools">${toolsHTML(p.tools)}</ul></dd></div>` : ""}
           <div ${st()}><dt>Date</dt><dd>${esc(p.period)}</dd></div>
+          ${p.link ? `<div ${st()}><dt>${esc(p.linkLabel || "Link")}</dt><dd><a class="sheet-link" href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.linkText || "Open")} <span aria-hidden="true">↗</span></a></dd></div>` : ""}
         </dl>
         ${caseHTML || `<section class="sheet-section">
-          <h3 ${st()}>Selected work</h3>
           ${works}
-        </section>
-        <section class="sheet-section">
-          <h3 ${st()}>What I did</h3>
-          <ul class="did-list">
-            ${(p.highlights || []).map(([h, t]) => `<li ${st()}><h4>${esc(h)}</h4><p>${esc(t)}</p></li>`).join("")}
-          </ul>
         </section>`}
       </div>`;
   };
 
-  // a close waits for its fade-out; reopening during that fade must cancel it, or the
-  // pending close would shut the freshly opened sheet a moment later
   let sheetCloseT = 0;
+  let sheetSmooth = null;
   const openSheet = (p, html) => {
     clearTimeout(sheetCloseT);
     if (sheet.open) sheet.close();
     lastFocus = document.activeElement;
     sheetBody.innerHTML = html || sheetHTML(p);
-    $(".sheet-inner", sheet).scrollTop = 0;
     sheet.classList.remove("is-closing");
     sheet.showModal();
+    $(".sheet-inner", sheet).scrollTop = 0;
+    if (sheetSmooth) sheetSmooth.reset();
     document.documentElement.style.overflow = "hidden";
+    pagePaused = true;
     requestAnimationFrame(() => requestAnimationFrame(() => sheet.classList.add("is-open")));
   };
+  const fitKv = () => sheetBody.querySelectorAll(".mset-stage").forEach((st) => {
+    if (!st.querySelector(".kv-set")) return;
+    const H = st.clientHeight;
+    st.querySelectorAll(".mset.is-on .kv-set").forEach((s) => {
+      s.style.width = "100%";
+      for (let n = 0; n < 4; n++) {
+        const h = s.offsetHeight;
+        if (h <= H + 1) break;
+        s.style.width = (parseFloat(s.style.width) * (H - 4) / h).toFixed(2) + "%";
+      }
+    });
+  });
+  let fitT;
+  addEventListener("resize", () => { clearTimeout(fitT); fitT = setTimeout(() => { if (sheet.open) fitKv(); }, 120); });
 
   const closeSheet = () => {
     if (!sheet.open || sheet.classList.contains("is-closing")) return;
     sheet.classList.add("is-closing");
     sheet.classList.remove("is-open");
     $$("video", sheet).forEach((v) => v.pause());
+    setRoute("");
     sheetCloseT = setTimeout(() => {
       sheet.close();
       lightbox.classList.remove("is-open");
       sheet.classList.remove("is-closing");
+      if (playModal && playModal.open) return;
+      pagePaused = false;
+      kick();
       document.documentElement.style.overflow = "";
       if (lastFocus) lastFocus.focus({ preventScroll: true });
     }, reduceMotion ? 0 : 500);
   };
 
+  const setRoute = (r) => { try { history.replaceState(null, "", r ? `#${r}` : location.pathname + location.search); } catch (e) {} };
+  const playSlug = (p) => String(p.title || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const openCard = (card) => {
     const p = card && work.find((w) => w.id === card.dataset.id);
-    if (p) openSheet(p);
+    if (p) { openSheet(p); setRoute(`work/${p.id}`); }
   };
   projectsEl.addEventListener("click", (e) => openCard(e.target.closest(".project")));
   projectsEl.addEventListener("keydown", (e) => {
     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openCard(e.target.closest(".project")); }
   });
-  // Play cards open a dark, centred viewer card. Tabs (Video / Photo / Breakdown, only the
-  // ones a project has) switch the set; the stage shows one piece big, thumbnails pick it.
   const playModal = $("#play-modal");
   const PLAY_SECTIONS = [["video", "Video"], ["photo", "Photo"], ["breakdown", "Breakdown"]];
   const pm = { p: null, groups: [], tab: 0, idx: 0 };
@@ -574,11 +587,9 @@
     const items = group ? group.items : [];
     const m = items[pm.idx];
     const stage = $(".pm-stage-media", pmLive);
-    // tabs
     $$(".pm-tab", pmLive).forEach((t, i) => t.setAttribute("aria-selected", i === pm.tab));
     const active = $$(".pm-tab", pmLive)[pm.tab], bean = $(".pm-tab-bean", pmLive);
     if (active) { bean.style.width = `${active.offsetWidth}px`; bean.style.transform = `translateX(${active.offsetLeft}px)`; }
-    // stage: cross-fade to the new piece
     $$("video", stage).forEach((v) => v.pause());
     const el = document.createElement("div");
     el.className = "pm-piece";
@@ -589,7 +600,6 @@
     stage.appendChild(el);
     requestAnimationFrame(() => el.classList.add("is-in"));
     playModal.classList.toggle("is-photo", !!(m && !m.video));
-    // counter, arrows, thumbs
     $(".pm-count", pmLive).textContent = items.length > 1 ? `${pm.idx + 1} / ${items.length}` : "";
     playModal.classList.toggle("is-single", pm.groups.reduce((n, g) => n + g.items.length, 0) < 2);
     if (fresh) {
@@ -599,9 +609,12 @@
         </button>`).join("");
     }
     $$(".pm-thumb", pmLive).forEach((t, i) => t.classList.toggle("is-active", i === pm.idx));
+    pmPreload();
   };
-  // the piece arrows run through every piece of the project: past the last Video comes the
-  // first Photo, then Breakdown, then back round to the start (the tab follows along)
+  const pmPreload = () => {
+    const flat = pm.groups.flatMap((g) => g.items), cur = (pm.groups[pm.tab] || { items: [] }).items[pm.idx], k = flat.indexOf(cur);
+    [flat[k + 1], flat[k - 1]].forEach((m) => { if (m && !m.video && m.src) { const im = new Image(); im.src = optOf(m.src); } });
+  };
   const pmGo = (d) => {
     let tab = pm.tab, idx = pm.idx + d;
     if (idx >= pm.groups[tab].items.length) { tab = (tab + 1) % pm.groups.length; idx = 0; }
@@ -612,7 +625,6 @@
   };
   const pmTab = (t) => { pm.tab = t; pm.idx = 0; pmRender(true); };
 
-  // fill the viewer with project number i (used on open and by the project arrows)
   const loadPlay = (i) => {
     const list = window.PLAY || [];
     const p = list[i];
@@ -626,6 +638,7 @@
     pm.tab = 0; pm.idx = 0;
     $("#play-modal-title").textContent = p.title;
     $(".pm-note", pmLive).textContent = p.note || "";
+    $(".pm-tools", pmLive).innerHTML = toolsHTML(p.tools);
     $(".pm-tabs", pmLive).innerHTML = `<span class="pm-tab-bean" aria-hidden="true"></span>` + pm.groups.map((g, i) =>
       `<button class="pm-tab" type="button" role="tab" data-t="${i}">${esc(g.label)}<small>${g.items.length}</small></button>`).join("");
     playModal.classList.toggle("is-one-tab", pm.groups.length < 2);
@@ -634,7 +647,7 @@
   let playCloseT = 0;
   const openPlay = (card) => {
     if (!card || !playModal || !loadPlay(+card.dataset.index)) return;
-    clearTimeout(playCloseT); // reopened mid fade-out: cancel the pending close
+    clearTimeout(playCloseT);
     if (window.stopPlayPreviews) window.stopPlayPreviews();
     if (playModal.open) playModal.close();
     $(".pm-stage-media", pmLive).innerHTML = "";
@@ -644,16 +657,19 @@
     document.documentElement.style.overflow = "hidden";
     pmRender(true);
     requestAnimationFrame(() => requestAnimationFrame(() => playModal.classList.add("is-open")));
+    setRoute(`play/${playSlug(pm.p)}`);
   };
   const closePlay = () => {
     if (!playModal.open || playModal.classList.contains("is-closing")) return;
     $$("video", playModal).forEach((v) => v.pause());
     playModal.classList.add("is-closing");
     playModal.classList.remove("is-open");
+    setRoute("");
     playCloseT = setTimeout(() => {
       playModal.close();
       $(".pm-stage-media", pmLive).innerHTML = "";
       playModal.classList.remove("is-closing", "has-zoom");
+      if (sheet.open) return;
       document.documentElement.style.overflow = "";
       if (playLastFocus) playLastFocus.focus({ preventScroll: true });
     }, reduceMotion ? 0 : 380);
@@ -661,7 +677,7 @@
   if (playModal) {
     const zoom = $(".pm-zoom", playModal);
     playModal.addEventListener("click", (e) => {
-      if (e.target === playModal) return closePlay(); // backdrop
+      if (e.target === playModal) return closePlay();
       if (e.target.closest(".pm-close")) return closePlay();
       const tab = e.target.closest(".pm-tab");
       if (tab) return pmTab(+tab.dataset.t);
@@ -690,8 +706,6 @@
     playRowEl.addEventListener("keydown", (e) => {
       if ((e.key === "Enter" || e.key === " ") && e.target.closest(".play-card")) { e.preventDefault(); openPlay(e.target.closest(".play-card")); }
     });
-    // drag the row with the mouse: it follows the pointer, carries on a little when you let
-    // go, then settles on the nearest card. A drag never counts as a click on a card.
     let drag = null, dragged = false, glideRaf = 0;
     const snapPoints = () => {
       const pad = parseFloat(getComputedStyle(playRowEl).paddingLeft) || 0, rl = playRowEl.getBoundingClientRect().left;
@@ -720,13 +734,13 @@
       if (!dragged && Math.abs(dx) > 6) { dragged = true; playRowEl.classList.add("is-dragging"); }
       if (!dragged) return;
       const now = performance.now(), dt = Math.max(1, now - drag.lt);
-      drag.v = drag.v * 0.6 + ((e.clientX - drag.lx) / dt) * 0.4; // px per ms, smoothed
+      drag.v = drag.v * 0.6 + ((e.clientX - drag.lx) / dt) * 0.4;
       drag.lx = e.clientX; drag.lt = now;
       playRowEl.scrollLeft = drag.sl - dx;
     });
     const endDrag = () => {
       if (!drag) return;
-      const v = performance.now() - drag.lt > 80 ? 0 : drag.v; // paused before letting go: no fling
+      const v = performance.now() - drag.lt > 80 ? 0 : drag.v;
       drag = null;
       if (!dragged) return;
       const aim = playRowEl.scrollLeft - v * 260;
@@ -739,33 +753,160 @@
     playRowEl.addEventListener("dragstart", (e) => e.preventDefault());
   }
   $(".sheet-close", sheet).addEventListener("click", closeSheet);
-  // click a format to see it big; click again or press Esc to close
   const lightbox = document.createElement("div");
   lightbox.className = "lightbox";
-  lightbox.innerHTML = `<img alt=""><p></p>`;
+  lightbox.innerHTML = `<img alt=""><video muted loop playsinline disablepictureinpicture controlslist="nodownload nofullscreen noremoteplayback" hidden></video><p></p>`;
+  sheet.addEventListener("contextmenu", (e) => { if (e.target.closest(".reel-item, .lightbox video, .cs-media video")) e.preventDefault(); });
+  lightbox.querySelector("video").addEventListener("pause", (e) => { if (lightbox.classList.contains("is-open")) e.target.play().catch(() => {}); });
   sheet.appendChild(lightbox);
-  const closeLightbox = () => lightbox.classList.remove("is-open");
+  const closeLightbox = () => {
+    lightbox.classList.remove("is-open");
+    const lv = $("video", lightbox);
+    lv.pause(); lv.removeAttribute("src"); lv.load(); lv.hidden = true;
+    $("img", lightbox).hidden = false;
+    sheetBody.querySelectorAll(".reel").forEach(reelPlay);
+  };
+  const hydrate = (items, k) => [k, (k + 1) % items.length].forEach((n) => items[n] && items[n].querySelectorAll("img[data-src]").forEach((im) => { im.src = im.dataset.src; im.removeAttribute("data-src"); }));
+  const msetGo = (box, k) => {
+    const tabs = [...box.querySelectorAll(".mset-tab")];
+    k = (k + tabs.length) % tabs.length;
+    hydrate(box.querySelectorAll(".mset"), k);
+    box.querySelectorAll(".mset").forEach((m, n) => m.classList.toggle("is-on", n === k));
+    fitKv();
+    tabs.forEach((t, n) => { t.setAttribute("aria-selected", n === k ? "true" : "false"); t.tabIndex = n === k ? 0 : -1; });
+    box.querySelectorAll(".mset").forEach((m, n) => {
+      m.classList.toggle("is-on", n === k);
+      if (n === k) m.removeAttribute("aria-hidden"); else m.setAttribute("aria-hidden", "true");
+    });
+    box.querySelector(".mset-count").textContent = `${k + 1} / ${tabs.length}`;
+    const strip = box.querySelector(".reel-thumbs");
+    if (strip) strip.scrollTo({ left: tabs[k].offsetLeft - (strip.clientWidth - tabs[k].offsetWidth) / 2, behavior: "smooth" });
+    return tabs[k];
+  };
+  sheetBody.addEventListener("click", (e) => {
+    const t = e.target.closest(".mset-tab");
+    if (t) msetGo(t.closest(".msets"), +t.dataset.k);
+    const a = e.target.closest(".mset-prev, .mset-next");
+    if (a) {
+      const box = a.closest(".msets");
+      msetGo(box, +box.querySelector('.mset-tab[aria-selected="true"]').dataset.k + (a.classList.contains("mset-next") ? 1 : -1));
+    }
+  });
+  sheetBody.addEventListener("keydown", (e) => {
+    const t = e.target.closest(".mset-tab");
+    if (!t || (e.key !== "ArrowRight" && e.key !== "ArrowLeft")) return;
+    e.preventDefault();
+    msetGo(t.closest(".msets"), +t.dataset.k + (e.key === "ArrowRight" ? 1 : -1)).focus();
+  });
+  const reelPlay = (box) => {
+    box.querySelectorAll(".reel-item video").forEach((v) => {
+      const on = v.closest(".reel-item").classList.contains("is-on") && box.classList.contains("is-seen");
+      if (on) {
+        if (!v.getAttribute("src")) v.src = v.dataset.src;
+        const pr = v.play();
+        if (pr) pr.catch(() => {});
+      } else if (!v.paused) v.pause();
+    });
+  };
+  const reelGo = (box, k) => {
+    const thumbs = [...box.querySelectorAll(".reel-thumb")];
+    k = (k + thumbs.length) % thumbs.length;
+    hydrate(box.querySelectorAll(".reel-item"), k);
+    thumbs.forEach((t, n) => { t.setAttribute("aria-selected", n === k ? "true" : "false"); t.tabIndex = n === k ? 0 : -1; });
+    box.querySelectorAll(".reel-item").forEach((m, n) => {
+      m.classList.toggle("is-on", n === k);
+      if (n === k) m.removeAttribute("aria-hidden"); else m.setAttribute("aria-hidden", "true");
+    });
+    box.querySelector(".mset-count").textContent = `${k + 1} / ${thumbs.length}`;
+    const strip = box.querySelector(".reel-thumbs");
+    const t = thumbs[k];
+    strip.scrollTo({ left: t.offsetLeft - (strip.clientWidth - t.offsetWidth) / 2, behavior: "smooth" });
+    reelPlay(box);
+    return t;
+  };
+  const reelCur = (box) => +box.querySelector('.reel-thumb[aria-selected="true"]').dataset.k;
+  const reelIO = "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((e) => {
+    e.target.classList.toggle("is-seen", e.isIntersecting);
+    reelPlay(e.target);
+    if (e.isIntersecting) hydrate(e.target.querySelectorAll(".reel-item"), reelCur(e.target));
+  }), { threshold: 0.35 }) : null;
+  const clipIO = "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((e) => {
+    const v = e.target;
+    if (e.isIntersecting) { if (!v.getAttribute("src")) v.src = v.dataset.src; const pr = v.play(); if (pr) pr.catch(() => {}); }
+    else if (!v.paused) v.pause();
+  }), { threshold: 0.25 }) : null;
+  const msetIO = "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    msetIO.unobserve(e.target);
+    hydrate(e.target.querySelectorAll(".mset"), 0);
+    fitKv();
+  }), { rootMargin: "200px" }) : null;
+  new MutationObserver(() => {
+    sheetBody.querySelectorAll(".reel:not([data-io])").forEach((r) => {
+      r.dataset.io = "1";
+      if (reelIO) reelIO.observe(r); else { r.classList.add("is-seen"); reelPlay(r); }
+    });
+    if (msetIO) sheetBody.querySelectorAll(".msets:not([data-io])").forEach((m) => { m.dataset.io = "1"; msetIO.observe(m); });
+    if (clipIO) sheetBody.querySelectorAll(".cs-media video:not([data-io])").forEach((v) => { v.dataset.io = "1"; clipIO.observe(v); });
+  }).observe(sheetBody, { childList: true });
+  sheetBody.addEventListener("click", (e) => {
+    const t = e.target.closest(".reel .reel-thumb");
+    if (t) return void reelGo(t.closest(".reel"), +t.dataset.k);
+    const a = e.target.closest(".reel-prev, .reel-next");
+    if (a) { const box = a.closest(".reel"); return void reelGo(box, reelCur(box) + (a.classList.contains("reel-next") ? 1 : -1)); }
+    const it = e.target.closest(".reel-item.is-on");
+    if (!it) return;
+    const v = $("video", it), im = $("img", it);
+    const lv = $("video", lightbox), li = $("img", lightbox);
+    if (v) {
+      v.pause();
+      li.hidden = true; lv.hidden = false;
+      lv.src = v.dataset.src; lv.poster = v.poster;
+      const pr = lv.play();
+      if (pr) pr.catch(() => {});
+    } else {
+      lv.hidden = true; li.hidden = false;
+      li.src = im.currentSrc || im.src;
+    }
+    $("p", lightbox).textContent = "";
+    lightbox.classList.add("is-open");
+  });
+  sheetBody.addEventListener("keydown", (e) => {
+    const t = e.target.closest(".reel .reel-thumb");
+    if (!t || (e.key !== "ArrowRight" && e.key !== "ArrowLeft")) return;
+    e.preventDefault();
+    reelGo(t.closest(".reel"), +t.dataset.k + (e.key === "ArrowRight" ? 1 : -1)).focus();
+  });
+  let msetX = null;
+  sheetBody.addEventListener("touchstart", (e) => { msetX = e.target.closest(".mset-stage, .reel-stage") ? e.touches[0].clientX : null; }, { passive: true });
+  sheetBody.addEventListener("touchend", (e) => {
+    if (msetX === null) return;
+    const dx = e.changedTouches[0].clientX - msetX;
+    msetX = null;
+    if (Math.abs(dx) < 50) return;
+    const reel = e.target.closest(".reel");
+    if (reel) return void reelGo(reel, reelCur(reel) + (dx < 0 ? 1 : -1));
+    const box = e.target.closest(".msets");
+    const cur = +box.querySelector('.mset-tab[aria-selected="true"]').dataset.k;
+    msetGo(box, cur + (dx < 0 ? 1 : -1));
+  });
   sheetBody.addEventListener("click", (e) => {
     const f = e.target.closest(".fmt");
-    if (!f) return;
+    if (!f || f.closest('.mset[aria-hidden="true"]')) return;
+    $("video", lightbox).hidden = true; $("img", lightbox).hidden = false;
     $("img", lightbox).src = f.dataset.src;
     $("p", lightbox).textContent = f.dataset.label;
     lightbox.classList.add("is-open");
   });
-  lightbox.addEventListener("click", closeLightbox);
+  lightbox.addEventListener("click", (e) => { if (e.target.tagName !== "VIDEO") closeLightbox(); });
   sheet.addEventListener("cancel", (e) => {
     e.preventDefault();
     if (lightbox.classList.contains("is-open")) closeLightbox(); else closeSheet();
   });
-  sheet.addEventListener("click", (e) => { if (e.target === sheet) closeSheet(); }); // backdrop
+  sheet.addEventListener("click", (e) => { if (e.target === sheet) closeSheet(); });
 
-  /* ---------- 6c. Smooth scrolling ---------- */
-
-  // Mouse-wheel scrolling glides to a stop instead of jumping in steps.
-  // Touch scrolling stays native (phones already scroll smoothly).
-  // SMOOTH_EASE: lower = floatier and slower to settle, higher = snappier.
   const SMOOTH_EASE = 0.1;
-  const smoother = (box) => { // box = a scrolling element, or null for the page
+  const smoother = (box) => {
     const get = () => (box ? box.scrollTop : scrollY);
     const max = () => (box ? box.scrollHeight - box.clientHeight : document.documentElement.scrollHeight - innerHeight);
     const set = (y) => (box ? (box.scrollTop = y) : scrollTo(0, y));
@@ -774,7 +915,6 @@
     const tick = (t) => {
       const dt = Math.min(0.05, (t - last) / 1000 || 0.016); last = t;
       if (glide) {
-        // link clicks: a timed glide that eases in and out, never a lurch
         const k = Math.min(1, (t - glide.start) / glide.dur);
         cur = target = glide.from + (glide.to - glide.from) * easeInOut(k);
         if (k === 1) glide = null;
@@ -789,12 +929,11 @@
       if (!running) { running = true; last = performance.now(); requestAnimationFrame(tick); }
     };
     const to = (y) => {
-      glide = null; // the wheel takes over from a link glide straight away
+      glide = null;
       if (!running) cur = get();
       target = Math.min(Math.max(y, 0), max());
       start();
     };
-    // longer trips take a little longer, between 0.7s and 1.4s
     const glideTo = (y) => {
       const from = get(), dest = Math.min(Math.max(y, 0), max());
       glide = { from, to: dest, start: performance.now(), dur: Math.min(1400, Math.max(700, Math.abs(dest - from) * 0.45)) };
@@ -808,28 +947,54 @@
       const d = e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerHeight : 1);
       to((running ? target : get()) + d);
     }, { passive: false });
-    // keyboard, scrollbar and code-driven scrolls: pick up from wherever we are
     (box || window).addEventListener("scroll", () => { if (!running) target = cur = get(); }, { passive: true });
-    return { to, glideTo };
+    const reset = () => { glide = null; target = cur = get(); };
+    return { to, glideTo, reset };
   };
 
   if (!reduceMotion) {
     const page = smoother(null);
-    smoother($(".sheet-inner", sheet));
-    // in-page links (Work, About, Contact, back to top) glide there too
+    sheetSmooth = smoother($(".sheet-inner", sheet));
     document.addEventListener("click", (e) => {
       const a = e.target.closest('a[href^="#"]');
       const el = a && a.getAttribute("href").length > 1 && document.querySelector(a.getAttribute("href"));
       if (!el || sheet.open) return;
       e.preventDefault();
-      // the contact footer lives under the page, so "Contact" glides to the very end
       if (el.id === "contact") { page.glideTo(Infinity); return; }
       const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
       page.glideTo(el.getBoundingClientRect().top + scrollY - margin);
     });
   }
 
-  /* ---------- 7. Copy email + confetti ---------- */
+  const openRoute = () => {
+    const m = /^#(work|play)\/([\w-]+)$/.exec(location.hash);
+    if (!m) return;
+    if (m[1] === "play" && sheet.open) closeSheet();
+    if (m[1] === "work" && playModal && playModal.open) closePlay();
+    const section = $(m[1] === "work" ? "#work" : "#play");
+    if (section) scrollTo(0, section.getBoundingClientRect().top + scrollY - 80);
+    if (m[1] === "work") {
+      const card = $(`.project[data-id="${m[2]}"]`);
+      if (card) openCard(card); else { setRoute(""); if (sheet.open) closeSheet(); }
+    } else {
+      const k = (window.PLAY || []).findIndex((p) => playSlug(p) === m[2]);
+      const card = k >= 0 && $(`.play-card[data-index="${k}"]`);
+      if (card) openPlay(card); else { setRoute(""); if (playModal && playModal.open) closePlay(); }
+    }
+  };
+  addEventListener("hashchange", openRoute);
+  if (location.hash.length > 1) setTimeout(openRoute, 250);
+
+  const FADE_IMGS = ".play-art img, .fmt img, .jgallery img, .pm-piece img, .cs-media img";
+  const markLoaded = (e) => { const t = e.target; if (t.tagName === "IMG" && t.matches(FADE_IMGS)) t.classList.add("is-loaded"); };
+  document.addEventListener("load", markLoaded, true);
+  document.addEventListener("error", markLoaded, true);
+  const markDone = () => $$(FADE_IMGS).forEach((i) => { if (i.complete) i.classList.add("is-loaded"); });
+  markDone();
+  new MutationObserver(markDone).observe(document.body, { childList: true, subtree: true });
+
+  const yearEl = $("#year");
+  if (yearEl) yearEl.textContent = new Date().getFullYear();
 
   const copyBtn = $("#copy");
   const colours = ["#FA9819", "#F7C35A", "#C6EBF7", "#FFFFFF", "#E0611A"];

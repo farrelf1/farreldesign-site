@@ -1,0 +1,437 @@
+{
+  "card": "MAP Active - Design & Motion Graphics",
+  "base": "images/map-staging/kv-sets/",
+  "note": "Graphic design pieces as per-campaign format sets. Format 1 is the suggested lead image.",
+  "campaigns": [
+    {
+      "rank": 1,
+      "campaign": "Diadora Pichichi 8 MG14",
+      "slug": "diadora-pichichi",
+      "formats": [
+        {
+          "format": "Story",
+          "src": "diadora-pichichi/1-story.webp",
+          "fallback": "diadora-pichichi/1-story.jpg",
+          "width": 900,
+          "height": 1600,
+          "original_size": "2160x3840",
+          "aspect": 0.56
+        },
+        {
+          "format": "Feed post",
+          "src": "diadora-pichichi/2-feed-post.webp",
+          "fallback": "diadora-pichichi/2-feed-post.jpg",
+          "width": 1280,
+          "height": 1600,
+          "original_size": "2160x2700",
+          "aspect": 0.8
+        },
+        {
+          "format": "Web hero banner",
+          "src": "diadora-pichichi/3-web-hero-banner.webp",
+          "fallback": "diadora-pichichi/3-web-hero-banner.jpg",
+          "width": 2000,
+          "height": 731,
+          "original_size": "3840x1404",
+          "aspect": 2.74
+        },
+        {
+          "format": "Ultra-wide category banner",
+          "src": "diadora-pichichi/4-ultra-wide-category-banner.webp",
+          "fallback": "diadora-pichichi/4-ultra-wide-category-banner.jpg",
+          "width": 2000,
+          "height": 286,
+          "original_size": "5600x800",
+          "aspect": 6.99
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "campaign": "Spalding Made For The Moment",
+      "slug": "spalding-made-for-the-moment",
+      "formats": [
+        {
+          "format": "Square",
+          "src": "spalding-made-for-the-moment/1-square.webp",
+          "fallback": "spalding-made-for-the-moment/1-square.jpg",
+          "width": 866,
+          "height": 866,
+          "original_size": "866x866",
+          "aspect": 1.0
+        },
+        {
+          "format": "Web banner",
+          "src": "spalding-made-for-the-moment/2-web-banner.webp",
+          "fallback": "spalding-made-for-the-moment/2-web-banner.jpg",
+          "width": 2000,
+          "height": 667,
+          "original_size": "2340x780",
+          "aspect": 3.0
+        },
+        {
+          "format": "Mobile banner",
+          "src": "spalding-made-for-the-moment/3-mobile-banner.webp",
+          "fallback": "spalding-made-for-the-moment/3-mobile-banner.jpg",
+          "width": 670,
+          "height": 422,
+          "original_size": "670x422",
+          "aspect": 1.59
+        },
+        {
+          "format": "Wide category banner",
+          "src": "spalding-made-for-the-moment/4-wide-category-banner.webp",
+          "fallback": "spalding-made-for-the-moment/4-wide-category-banner.jpg",
+          "width": 1920,
+          "height": 565,
+          "original_size": "1920x565",
+          "aspect": 3.4
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "campaign": "Nike Downshifter 14",
+      "slug": "nike-downshifter-14",
+      "formats": [
+        {
+          "format": "Story",
+          "src": "nike-downshifter-14/1-story.webp",
+          "fallback": "nike-downshifter-14/1-story.jpg",
+          "width": 900,
+          "height": 1600,
+          "original_size": "1080x1920",
+          "aspect": 0.56
+        },
+        {
+          "format": "Square",
+          "src": "nike-downshifter-14/2-square.webp",
+          "fallback": "nike-downshifter-14/2-square.jpg",
+          "width": 1200,
+          "height": 1200,
+          "original_size": "1200x1200",
+          "aspect": 1.0
+        },
+        {
+          "format": "Web hero banner",
+          "src": "nike-downshifter-14/3-web-hero-banner.webp",
+          "fallback": "nike-downshifter-14/3-web-hero-banner.jpg",
+          "width": 1920,
+          "height": 702,
+          "original_size": "1920x702",
+          "aspect": 2.74
+        },
+        {
+          "format": "Social landscape",
+          "src": "nike-downshifter-14/4-social-landscape.webp",
+          "fallback": "nike-downshifter-14/4-social-landscape.jpg",
+          "width": 1200,
+          "height": 628,
+          "original_size": "1200x628",
+          "aspect": 1.91
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "campaign": "XXIO 14 Top Spender, Golf House",
+      "slug": "xxio-14-top-spender",
+      "formats": [
+        {
+          "format": "Landscape 16:9",
+          "src": "xxio-14-top-spender/1-landscape-16x9.webp",
+          "fallback": "xxio-14-top-spender/1-landscape-16x9.jpg",
+          "width": 1600,
+          "height": 900,
+          "original_size": "1920x1080",
+          "aspect": 1.78
+        },
+        {
+          "format": "EDM / feed",
+          "src": "xxio-14-top-spender/2-edm-feed.webp",
+          "fallback": "xxio-14-top-spender/2-edm-feed.jpg",
+          "width": 1080,
+          "height": 1440,
+          "original_size": "1080x1440",
+          "aspect": 0.75
+        },
+        {
+          "format": "Web hero banner",
+          "src": "xxio-14-top-spender/3-web-hero-banner.webp",
+          "fallback": "xxio-14-top-spender/3-web-hero-banner.jpg",
+          "width": 1920,
+          "height": 702,
+          "original_size": "1920x702",
+          "aspect": 2.74
+        },
+        {
+          "format": "Animated square (GIF)",
+          "src": "xxio-14-top-spender/4-animated-square-gif.gif",
+          "width": 496,
+          "height": 496,
+          "animated": true,
+          "original_size": "496x496",
+          "aspect": 1.0
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "campaign": "Diadora Revoir",
+      "slug": "diadora-revoir",
+      "formats": [
+        {
+          "format": "Square",
+          "src": "diadora-revoir/1-square.webp",
+          "fallback": "diadora-revoir/1-square.jpg",
+          "width": 866,
+          "height": 866,
+          "original_size": "866x866",
+          "aspect": 1.0
+        },
+        {
+          "format": "Web banner",
+          "src": "diadora-revoir/2-web-banner.webp",
+          "fallback": "diadora-revoir/2-web-banner.jpg",
+          "width": 2000,
+          "height": 703,
+          "original_size": "2220x780",
+          "aspect": 2.84
+        },
+        {
+          "format": "Mobile banner",
+          "src": "diadora-revoir/3-mobile-banner.webp",
+          "fallback": "diadora-revoir/3-mobile-banner.jpg",
+          "width": 670,
+          "height": 422,
+          "original_size": "670x422",
+          "aspect": 1.59
+        },
+        {
+          "format": "Wide category banner",
+          "src": "diadora-revoir/4-wide-category-banner.webp",
+          "fallback": "diadora-revoir/4-wide-category-banner.jpg",
+          "width": 1920,
+          "height": 565,
+          "original_size": "1920x565",
+          "aspect": 3.4
+        }
+      ]
+    },
+    {
+      "rank": 6,
+      "campaign": "NBA From The Game To The Street",
+      "slug": "nba-from-the-game",
+      "formats": [
+        {
+          "format": "Square",
+          "src": "nba-from-the-game/1-square.webp",
+          "fallback": "nba-from-the-game/1-square.jpg",
+          "width": 866,
+          "height": 866,
+          "original_size": "866x866",
+          "aspect": 1.0
+        },
+        {
+          "format": "Web banner",
+          "src": "nba-from-the-game/2-web-banner.webp",
+          "fallback": "nba-from-the-game/2-web-banner.jpg",
+          "width": 2000,
+          "height": 667,
+          "original_size": "2340x780",
+          "aspect": 3.0
+        },
+        {
+          "format": "Mobile banner",
+          "src": "nba-from-the-game/3-mobile-banner.webp",
+          "fallback": "nba-from-the-game/3-mobile-banner.jpg",
+          "width": 670,
+          "height": 422,
+          "original_size": "670x422",
+          "aspect": 1.59
+        },
+        {
+          "format": "Wide category banner",
+          "src": "nba-from-the-game/4-wide-category-banner.webp",
+          "fallback": "nba-from-the-game/4-wide-category-banner.jpg",
+          "width": 1920,
+          "height": 565,
+          "original_size": "1920x565",
+          "aspect": 3.4
+        }
+      ]
+    },
+    {
+      "rank": 7,
+      "campaign": "Lotto Ramadan Sale",
+      "slug": "lotto-ramadan-sale",
+      "formats": [
+        {
+          "format": "Story, up to 70% off",
+          "src": "lotto-ramadan-sale/1-story.webp",
+          "fallback": "lotto-ramadan-sale/1-story.jpg",
+          "width": 900,
+          "height": 1600,
+          "original_size": "1080x1920",
+          "aspect": 0.56
+        },
+        {
+          "format": "Meta square, Buy 2 Get 1",
+          "src": "lotto-ramadan-sale/2-meta-square.webp",
+          "fallback": "lotto-ramadan-sale/2-meta-square.jpg",
+          "width": 1600,
+          "height": 1600,
+          "original_size": "2160x2160",
+          "aspect": 1.0
+        },
+        {
+          "format": "Meta landscape, 20% off",
+          "src": "lotto-ramadan-sale/3-meta-landscape.webp",
+          "fallback": "lotto-ramadan-sale/3-meta-landscape.jpg",
+          "width": 1600,
+          "height": 837,
+          "original_size": "2400x1256",
+          "aspect": 1.91
+        },
+        {
+          "format": "GDN half-page, free padel ball",
+          "src": "lotto-ramadan-sale/4-gdn-half-page.webp",
+          "fallback": "lotto-ramadan-sale/4-gdn-half-page.jpg",
+          "width": 600,
+          "height": 1200,
+          "original_size": "600x1200",
+          "aspect": 0.5
+        }
+      ]
+    },
+    {
+      "rank": 8,
+      "campaign": "Sports Direct Ramadan Sale",
+      "slug": "sports-direct-ramadan",
+      "formats": [
+        {
+          "format": "Story",
+          "src": "sports-direct-ramadan/1-story.webp",
+          "fallback": "sports-direct-ramadan/1-story.jpg",
+          "width": 900,
+          "height": 1600,
+          "original_size": "1080x1920",
+          "aspect": 0.56
+        },
+        {
+          "format": "Landscape 16:9",
+          "src": "sports-direct-ramadan/2-landscape-16x9.webp",
+          "fallback": "sports-direct-ramadan/2-landscape-16x9.jpg",
+          "width": 1600,
+          "height": 900,
+          "original_size": "1920x1080",
+          "aspect": 1.78
+        },
+        {
+          "format": "Story, up to 50% off",
+          "src": "sports-direct-ramadan/3-story.webp",
+          "fallback": "sports-direct-ramadan/3-story.jpg",
+          "width": 905,
+          "height": 1600,
+          "original_size": "1086x1920",
+          "aspect": 0.57
+        },
+        {
+          "format": "Story, alternate products",
+          "src": "sports-direct-ramadan/4-story.webp",
+          "fallback": "sports-direct-ramadan/4-story.jpg",
+          "width": 900,
+          "height": 1600,
+          "original_size": "1080x1920",
+          "aspect": 0.56
+        }
+      ]
+    },
+    {
+      "rank": 9,
+      "campaign": "Crocs x Toy Story 5",
+      "slug": "crocs-toy-story-5",
+      "formats": [
+        {
+          "format": "Square",
+          "src": "crocs-toy-story-5/1-square.webp",
+          "fallback": "crocs-toy-story-5/1-square.jpg",
+          "width": 1200,
+          "height": 1200,
+          "original_size": "1200x1200",
+          "aspect": 1.0
+        },
+        {
+          "format": "Story",
+          "src": "crocs-toy-story-5/2-story.webp",
+          "fallback": "crocs-toy-story-5/2-story.jpg",
+          "width": 900,
+          "height": 1600,
+          "original_size": "1080x1920",
+          "aspect": 0.56
+        },
+        {
+          "format": "Homepage hero",
+          "src": "crocs-toy-story-5/3-homepage-hero.webp",
+          "fallback": "crocs-toy-story-5/3-homepage-hero.jpg",
+          "width": 2000,
+          "height": 536,
+          "original_size": "4400x1180",
+          "aspect": 3.73
+        },
+        {
+          "format": "Homepage mobile",
+          "src": "crocs-toy-story-5/4-homepage-mobile.webp",
+          "fallback": "crocs-toy-story-5/4-homepage-mobile.jpg",
+          "width": 900,
+          "height": 1500,
+          "original_size": "900x1500",
+          "aspect": 0.6
+        }
+      ]
+    },
+    {
+      "rank": 10,
+      "campaign": "Airwalk Gemstone",
+      "slug": "airwalk-gemstone",
+      "formats": [
+        {
+          "format": "Feed post",
+          "src": "airwalk-gemstone/1-feed-post.webp",
+          "fallback": "airwalk-gemstone/1-feed-post.jpg",
+          "width": 1280,
+          "height": 1600,
+          "original_size": "2160x2700",
+          "aspect": 0.8
+        },
+        {
+          "format": "Story",
+          "src": "airwalk-gemstone/2-story.webp",
+          "fallback": "airwalk-gemstone/2-story.jpg",
+          "width": 900,
+          "height": 1600,
+          "original_size": "2160x3840",
+          "aspect": 0.56
+        },
+        {
+          "format": "Web hero banner",
+          "src": "airwalk-gemstone/3-web-hero-banner.webp",
+          "fallback": "airwalk-gemstone/3-web-hero-banner.jpg",
+          "width": 2000,
+          "height": 731,
+          "original_size": "3840x1404",
+          "aspect": 2.74
+        },
+        {
+          "format": "MAPCLUB wide banner",
+          "src": "airwalk-gemstone/4-mapclub-wide-banner.webp",
+          "fallback": "airwalk-gemstone/4-mapclub-wide-banner.jpg",
+          "width": 2000,
+          "height": 545,
+          "original_size": "5312x1448",
+          "aspect": 3.67
+        }
+      ]
+    }
+  ]
+}
